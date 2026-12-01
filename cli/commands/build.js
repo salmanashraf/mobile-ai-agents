@@ -31,7 +31,12 @@ function buildPrompt(opts, cwd = process.cwd()) {
       'docs/PRD.md', 'docs/DESIGN.md', 'docs/DESIGN-BRIEF.md', 'docs/TASKS.md',
       'docs/ROADMAP.md', 'docs/MOBILE_MEMORY.md', 'docs/BACKLOG.md', 'docs/LOOP.md'];
     const present = candidates.filter(name => {
-      try { return fs.statSync(path.join(cwd, name)).isFile(); } catch { return false; }
+      try {
+        const project = fs.realpathSync(cwd);
+        const resolved = fs.realpathSync(path.join(cwd, name));
+        const relative = path.relative(project, resolved);
+        return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative) && fs.statSync(resolved).isFile();
+      } catch { return false; }
     });
     const taskSources = ['TASKS.md', 'MOBILE_MEMORY.md', 'docs/TASKS.md', 'docs/MOBILE_MEMORY.md', 'docs/BACKLOG.md'];
     if (!present.some(name => taskSources.includes(name))) throw new Error('No saved build context found. Resume needs TASKS.md or MOBILE_MEMORY.md, or docs/TASKS.md, docs/MOBILE_MEMORY.md, or docs/BACKLOG.md. Start a new build first.');
@@ -64,7 +69,7 @@ function cmdBuild(args, dependencies = {}) {
   const opts = parseOptions(args);
   validateOptions(opts);
   if (opts.help || opts.h) {
-    console.log('  --resume  Continue from TASKS.md or MOBILE_MEMORY.md in the current app folder.');
+    console.log('  --resume  Continue from saved tasks/memory in the app folder or docs/BACKLOG.md.');
     console.log('  --check [--json]  Check client and Mobile MCP configuration without starting a build.');
     console.log('  --mobile-mcp  Configure Mobile MCP before launching; device access is checked in the session.');
     console.log('Build an app with Mobile Harness\n\n  npx mobile-ai-agents build "My app idea" --client claude\n  npx mobile-ai-agents build --brief PROJECT.md --figma URL --client codex\n\n  --preview  Print the handoff without launching or changing files.\n\nRequires an installed, authenticated Claude Code or Codex CLI.');
