@@ -58,6 +58,14 @@ This read-only check does not start a build or send your brief. It does not veri
 
 Then start the app-building conversation:
 
+Returning to an app with saved tasks or project memory? Start a new AI session that continues the project:
+
+```bash
+npx mobile-ai-agents build --resume --client codex
+```
+
+Run it from the app folder containing `TASKS.md` or `MOBILE_MEMORY.md`. The harness reads saved decisions, checks the current code, and continues the next unfinished task. This resumes project context, not the AI client's previous chat. Add `--preview` to inspect the handoff without launching the client.
+
 ```bash
 npx mobile-ai-agents build "Build a habit tracker" --client claude
 ```
