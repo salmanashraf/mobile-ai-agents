@@ -24,3 +24,15 @@ test('resume rejects absent context, directory impostors, and conflicting new re
   assert.throws(()=>buildPrompt({_:[],resume:true},cwd),/No saved build context/);
   assert.throws(()=>buildPrompt({_:['Another app'],resume:true},cwd),/without a new goal/);
 });
+test('existing docs layout resumes from backlog without embedding private data', t => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'mobile-resume-docs-'));
+  t.after(()=>fs.rmSync(cwd,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(cwd,'docs'));
+  fs.writeFileSync(path.join(cwd,'docs/BACKLOG.md'),'private backlog content');
+  fs.writeFileSync(path.join(cwd,'docs/LOOP.md'),'private loop content');
+  const prompt = buildPrompt({_:[],resume:true},cwd);
+  assert.match(prompt,/docs\/BACKLOG.md/);
+  assert.match(prompt,/docs\/LOOP.md/);
+  assert.ok(!prompt.includes('private backlog content'));
+  assert.ok(!prompt.includes('private loop content'));
+});
