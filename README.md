@@ -60,6 +60,8 @@ Then start the app-building conversation:
 
 Returning to an app with saved tasks or project memory? Start a new AI session that continues the project:
 
+Check available context first with `npx mobile-ai-agents build --status`. For custom filenames, use `build --resume --context "planning/Next steps.md" --client codex`. See [checking and resuming app context](docs/build-context.md).
+
 ```bash
 npx mobile-ai-agents build --resume --client codex
 ```
