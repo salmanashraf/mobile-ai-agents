@@ -58,6 +58,14 @@ This read-only check does not start a build or send your brief. It does not veri
 
 Then start the app-building conversation:
 
+If you are unsure which supported AI CLI is installed, use `--client auto`:
+
+```bash
+npx mobile-ai-agents build "Build a habit tracker" --client auto
+```
+
+It checks Claude Code and Codex locally and selects one only when exactly one is available. If both are installed, choose `--client claude` or `--client codex`. Check without starting a build using `build --check --client auto --json`; this exits with code 1 when a choice or installation is needed. Installation checks do not verify sign-in or model access; `--preview` performs no client probes. Omitting `--client` continues to default to Claude Code.
+
 Returning to an app with saved tasks or project memory? Start a new AI session that continues the project:
 
 Check available context first with `npx mobile-ai-agents build --status`. For custom filenames, use `build --resume --context "planning/Next steps.md" --client codex`. See [checking and resuming app context](docs/build-context.md).

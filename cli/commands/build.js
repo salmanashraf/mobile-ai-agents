@@ -6,6 +6,7 @@ const { spawnSync } = require('child_process');
 const { parseOptions } = require('../lib/options');
 const { setupMcpClient } = require('./mcp');
 const { checkBuildReadiness } = require('./build-readiness');
+const { detectBuildClients } = require('../lib/build-client');
 const { inspectBuildContext } = require('../lib/build-context');
 const ROOT = path.resolve(__dirname, '../..');
 const CLIENTS = new Set(['claude', 'codex']);
@@ -60,6 +61,7 @@ function cmdBuild(args, dependencies = {}) {
   const opts = parseOptions(args);
   validateOptions(opts);
   if (opts.help || opts.h) {
+    console.log('  --client auto      Detect Claude Code/Codex; choose explicitly if both are installed.');
     console.log('  --status [--json]  List saved project context without launching AI.');
     console.log('  --context PATH     Select an existing handoff file for --resume or --status.');
     console.log('  --resume  Continue from saved tasks/memory in the app folder or docs/BACKLOG.md.');
@@ -68,8 +70,8 @@ function cmdBuild(args, dependencies = {}) {
     console.log('Build an app with Mobile Harness\n\n  npx mobile-ai-agents build "My app idea" --client claude\n  npx mobile-ai-agents build --brief PROJECT.md --figma URL --client codex\n\n  --preview  Print the handoff without launching or changing files.\n\nRequires an installed, authenticated Claude Code or Codex CLI.');
     return;
   }
-  const client = opts.client || 'claude';
-  if (!CLIENTS.has(client)) throw new Error('Use --client claude or --client codex.');
+  let client = opts.client || 'claude';
+  if (!CLIENTS.has(client) && client !== 'auto') throw new Error('Use --client claude or --client codex, or --client auto to detect.');
   if (opts.status) {
     if (opts.check || opts.resume || opts.preview || opts['mobile-mcp'] || opts.brief || opts.figma || opts._.length) throw new Error('--status accepts only --context, --client, and --json.');
     const report = inspectBuildContext(dependencies.cwd || process.cwd(), opts.context);
@@ -80,7 +82,12 @@ function cmdBuild(args, dependencies = {}) {
   if (opts.context && !opts.resume) throw new Error('--context requires --resume or --status.');
   if (opts.check) {
     if (opts['mobile-mcp'] || opts.preview || opts.brief || opts.figma || opts.resume || opts._.length) throw new Error('Use --check with only --client and optionally --json; no build input or setup is needed.');
-    const report = checkBuildReadiness(client, dependencies);
+    const report = client === 'auto' ? detectBuildClients(dependencies) : checkBuildReadiness(client, dependencies);
+    if (client === 'auto') {
+      console.log(opts.json ? JSON.stringify(report, null, 2) : `${report.clients.map(item => `${item.client}: ${item.cli.status}`).join('\n')}\n${report.action}`);
+      if (report.status !== 'selected') process.exitCode = 1;
+      return report;
+    }
     if (opts.json) console.log(JSON.stringify(report, null, 2));
     else console.log(`Client: ${client} — ${report.cli.status}\n${report.cli.action}\nMobile MCP: ${report.mobileMcp.status}\n${report.mobileMcp.action}\n${report.note}`);
     if (report.cli.status === 'unavailable') process.exitCode = 1;
@@ -89,6 +96,12 @@ function cmdBuild(args, dependencies = {}) {
   if (opts.json) throw new Error('--json is supported only with --check.');
   const prompt = buildPrompt(opts, dependencies.cwd || process.cwd());
   if (opts.preview) { console.log(prompt); return { client, preview: true }; }
+  if (client === 'auto') {
+    const detection = detectBuildClients(dependencies);
+    if (!detection.selectedClient) throw new Error(detection.action);
+    client = detection.selectedClient;
+    console.log(`Detected ${client}.`);
+  }
   if (opts['mobile-mcp']) {
     const setup = (dependencies.setupMcpClient || setupMcpClient)(client, { cwd: dependencies.cwd || process.cwd() });
     console.log(`Mobile MCP ${setup.changed ? 'configured' : 'already configured'} for ${client}. Device access will be verified inside the session.`);
