@@ -6,17 +6,18 @@ const { spawnSync } = require('child_process');
 const { parseOptions } = require('../lib/options');
 const { setupMcpClient } = require('./mcp');
 const { checkBuildReadiness } = require('./build-readiness');
+const { collectAndroidDoctor } = require('./doctor');
 const { detectBuildClients } = require('../lib/build-client');
 const { inspectBuildContext } = require('../lib/build-context');
 const ROOT = path.resolve(__dirname, '../..');
 const CLIENTS = new Set(['claude', 'codex']);
-const OPTIONS = new Set(['_', 'client', 'brief', 'figma', 'preview', 'mobile-mcp', 'help', 'h', 'check', 'json', 'resume', 'status', 'context']);
+const OPTIONS = new Set(['_', 'client', 'brief', 'figma', 'preview', 'mobile-mcp', 'help', 'h', 'check', 'json', 'resume', 'status', 'context', 'platform']);
 
 function validateOptions(opts) {
   for (const key of Object.keys(opts)) {
     if (!OPTIONS.has(key)) throw new Error(`Unknown build option --${key}. Run build --help.`);
   }
-  for (const key of ['client', 'brief', 'figma', 'context']) {
+  for (const key of ['client', 'brief', 'figma', 'context', 'platform']) {
     if (opts[key] !== undefined && (typeof opts[key] !== 'string' || !opts[key].trim())) {
       throw new Error(`--${key} needs a value. Run build --help.`);
     }
@@ -60,7 +61,9 @@ function buildPrompt(opts, cwd = process.cwd()) {
 function cmdBuild(args, dependencies = {}) {
   const opts = parseOptions(args);
   validateOptions(opts);
+  if (opts.platform && (!opts.check || opts.platform !== 'android')) throw new Error('--platform currently supports android only with --check.');
   if (opts.help || opts.h) {
+    console.log('  --check --platform android  Also check SDK, adb, connected devices, and configured AVDs.');
     console.log('  --client auto      Detect Claude Code/Codex; choose explicitly if both are installed.');
     console.log('  --status [--json]  List saved project context without launching AI.');
     console.log('  --context PATH     Select an existing handoff file for --resume or --status.');
@@ -83,13 +86,23 @@ function cmdBuild(args, dependencies = {}) {
   if (opts.check) {
     if (opts['mobile-mcp'] || opts.preview || opts.brief || opts.figma || opts.resume || opts._.length) throw new Error('Use --check with only --client and optionally --json; no build input or setup is needed.');
     const report = client === 'auto' ? detectBuildClients(dependencies) : checkBuildReadiness(client, dependencies);
+    let platformText = '';
+    if (opts.platform === 'android') {
+      report.platform = (dependencies.collectAndroidDoctor || collectAndroidDoctor)({
+        cwd: dependencies.cwd || process.cwd(), homedir: dependencies.homedir,
+        env: dependencies.env, runner: dependencies.runner, fsImpl: dependencies.fsImpl,
+      });
+      report.platformVerification = 'tooling-only; no app built, installed, launched, or tested';
+      platformText = `\nAndroid tooling: ${report.platform.status}\n${report.platform.checks.map(check => `[${check.status}] ${check.summary}${check.action ? ` Action: ${check.action}` : ''}`).join('\n')}\n${report.platformVerification}`;
+      if (report.platform.status === 'FAIL') process.exitCode = 1;
+    }
     if (client === 'auto') {
-      console.log(opts.json ? JSON.stringify(report, null, 2) : `${report.clients.map(item => `${item.client}: ${item.cli.status}`).join('\n')}\n${report.action}`);
+      console.log(opts.json ? JSON.stringify(report, null, 2) : `${report.clients.map(item => `${item.client}: ${item.cli.status}`).join('\n')}\n${report.action}${platformText}`);
       if (report.status !== 'selected') process.exitCode = 1;
       return report;
     }
     if (opts.json) console.log(JSON.stringify(report, null, 2));
-    else console.log(`Client: ${client} — ${report.cli.status}\n${report.cli.action}\nMobile MCP: ${report.mobileMcp.status}\n${report.mobileMcp.action}\n${report.note}`);
+    else console.log(`Client: ${client} — ${report.cli.status}\n${report.cli.action}\nMobile MCP: ${report.mobileMcp.status}\n${report.mobileMcp.action}\n${report.note}${platformText}`);
     if (report.cli.status === 'unavailable') process.exitCode = 1;
     return report;
   }
