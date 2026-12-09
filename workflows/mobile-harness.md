@@ -247,7 +247,7 @@ For each task:
 13. Verify UI against design.
 14. Run `/mobile-mcp-qa` if device automation is available or policy requires it.
 15. Produce `DEVICE_QA_REPORT.md` with the `device-proof-report` workflow when screenshots or device proof are required.
-16. Compare actual changed files with the approved scope and fail on unexplained changes.
+16. Compare the complete PR base-to-head diff plus staged, unstaged, and untracked files with the approved scope. Fetch the intended base separately, then run `npx mobile-ai-agents pr-check --base origin/main --scope <approved-path>` (repeat `--scope`). A clean working tree does not prove a scoped PR: inherited commits and both rename paths must be checked. Fail on unexplained paths and inspect every remote PR file and the exact head SHA before merging. This check does not replace code review or tests.
 17. Hash and append evidence, then write `MOBILE_HARNESS_REPORT.md` and `result.json`.
 18. Update `MOBILE_MEMORY.md`.
 19. At session end, run `mobile-flight-recorder` to preserve changed files, commands, evidence, blockers, and the next action.

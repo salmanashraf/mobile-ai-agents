@@ -9,6 +9,7 @@ const { cmdNetwork } = require('./network');
 const { cmdBuild } = require('./build');
 const { cmdMobileTest } = require('./mobile-test');
 const { cmdDemo } = require('./demo');
+const { cmdPrCheck } = require('./pr-check');
 
 function createCommandRouter(legacyHandlers) {
   const routes = new Map([
@@ -26,6 +27,7 @@ function createCommandRouter(legacyHandlers) {
     ['network', cmdNetwork],
     ['mobile-test', cmdMobileTest],
     ['demo', cmdDemo],
+    ['pr-check', cmdPrCheck],
     ['mobile-mcp-qa', cmdMobileTest],
     ['help', legacyHandlers.help],
     ['--help', legacyHandlers.help],

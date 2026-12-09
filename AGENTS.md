@@ -148,6 +148,8 @@ Use `skills/cross-platform/mobile-memory-search.md` when a user needs to resume 
 
 ## Release Process
 
+Before opening or merging a PR, fetch the intended base and run `node cli/index.js pr-check --base origin/main --scope <approved-path>` with each approved path. Inspect the full remote PR file list and exact head SHA, including inherited commits. A clean working tree and a scoped local diff are insufficient. Recheck when the head changes; never widen scope merely to silence unrelated files.
+
 For npm releases, follow `docs/release-process.md`. Do not run `npm publish` manually. Update `package.json`, commit, create a local `vX.Y.Z` tag, push `main`, then push the tag so GitHub Actions publishes npm.
 
 ---
