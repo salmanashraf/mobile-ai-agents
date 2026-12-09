@@ -1437,6 +1437,7 @@ function cmdHelp() {
   console.log(`    ${bold('network contract')} --capture JSON|--har HAR --out DIR [--openapi JSON]  Export mobile API handoff`);
   console.log(`    ${bold('memory')} init|capture|search|...    Local Mobile Memory store`);
   console.log(`    ${bold('doctor')} --platform android          Check SDK, adb, emulator, MCP, and project config`);
+  console.log(`    ${bold('demo')} android [--output DIR]           Copy the reproducible Android bug-fix exercise`);
   console.log(`    ${bold('pr-check')} --base REF --scope PATH      Check full PR and local file scope before merging`);
   console.log(`    ${bold('harness')} policy init|validate       Configure governed Mobile Harness runs`);
   console.log(`    ${bold('mcp')} setup|config                  Configure Mobile MCP and Android device QA`);

@@ -1,0 +1,14 @@
+--- a/MainActivity.java
++++ b/MainActivity.java
+@@ -35,6 +35,11 @@
+       @Override public void onClick(View view) {
+       String name = input.getText().toString().trim();
+       // Deliberate demonstration defect: blank habits must be rejected.
++      if (name.isEmpty()) {
++        input.setError("Enter a habit name");
++        result.setText("Enter a habit name");
++        return;
++      }
+       result.setText("Habit saved: " + name);
+       }
+     });

@@ -8,6 +8,7 @@ const { cmdDeviceControl } = require('./device-control');
 const { cmdNetwork } = require('./network');
 const { cmdBuild } = require('./build');
 const { cmdMobileTest } = require('./mobile-test');
+const { cmdDemo } = require('./demo');
 const { cmdPrCheck } = require('./pr-check');
 
 function createCommandRouter(legacyHandlers) {
@@ -25,6 +26,7 @@ function createCommandRouter(legacyHandlers) {
     ['device-control', cmdDeviceControl],
     ['network', cmdNetwork],
     ['mobile-test', cmdMobileTest],
+    ['demo', cmdDemo],
     ['pr-check', cmdPrCheck],
     ['mobile-mcp-qa', cmdMobileTest],
     ['help', legacyHandlers.help],
