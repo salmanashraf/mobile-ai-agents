@@ -15,11 +15,20 @@ utility. Set `DEMO_ANDROID_PLATFORM` / `DEMO_BUILD_TOOLS` to use other installed
 
 ## Run the example
 
+Create a new local copy from the npm package:
+
+```bash
+npx mobile-ai-agents demo android
+cd mobile-ai-demo
+```
+
+The command refuses an existing destination and does not build or operate a device.
+
 From this directory:
 
 ```bash
 bash build.sh
-adb -s YOUR_DEVICE install -r build/demo.apk
+adb -s YOUR_DEVICE install --no-incremental -r build/demo.apk
 adb -s YOUR_DEVICE shell am start -n dev.mobileai.demo/.MainActivity
 ```
 
@@ -43,5 +52,8 @@ message. A valid input such as `Walk daily` must show `Habit saved: Walk daily`.
 
 The expected fix is a blank-name guard before the success assignment. The
 fixture deliberately ships with the defect so users can reproduce the loop.
+For a deterministic reference fix, run `patch -p1 < fix.patch`, rebuild with
+`bash build.sh`, and reinstall on the same explicit device. This reference
+patch is not evidence that an AI agent implemented the fix.
 The command `mobile-test` prepares the AI test request; the connected coding
 agent and Mobile MCP perform the device interactions.

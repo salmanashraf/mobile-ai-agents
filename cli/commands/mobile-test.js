@@ -10,7 +10,7 @@ const SUPPORTED_CLIENTS = new Set(['claude', 'cursor', 'windsurf', 'codex']);
 
 function detectPlatform(cwd = process.cwd(), fsImpl = fs) {
   if (fsImpl.existsSync(path.join(cwd, 'pubspec.yaml'))) return 'Flutter';
-  if (fsImpl.existsSync(path.join(cwd, 'android')) || fsImpl.existsSync(path.join(cwd, 'build.gradle')) || fsImpl.existsSync(path.join(cwd, 'build.gradle.kts'))) return 'Android';
+  if (fsImpl.existsSync(path.join(cwd, 'android')) || fsImpl.existsSync(path.join(cwd, 'build.gradle')) || fsImpl.existsSync(path.join(cwd, 'build.gradle.kts')) || fsImpl.existsSync(path.join(cwd, 'AndroidManifest.xml'))) return 'Android';
   if (fsImpl.readdirSync(cwd).some(name => name.endsWith('.xcodeproj') || name.endsWith('.xcworkspace'))) return 'iOS';
   if (fsImpl.existsSync(path.join(cwd, 'package.json'))) return 'React Native or mobile JavaScript';
   return 'mobile app';

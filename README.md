@@ -132,6 +132,14 @@ If the toolkit is already installed globally, the shorter `mobile-test` command 
 
 This installs Mobile AI Agents for Claude Code. For Cursor, Windsurf, GitHub Copilot, Codex, platform-only installs, and troubleshooting, see [docs/installation.md](docs/installation.md).
 
+Try the reproducible Android bug-fix exercise:
+
+```bash
+npx mobile-ai-agents demo android
+```
+
+[Watch the recorded CLI and Pixel 9 Pro test](https://github.com/salmanashraf/mobile-ai-agents/releases/download/v1.0.57/android-device-loop.mp4) · [Run the exercise and inspect the proof](docs/android-device-loop.md). The command copies a deliberately buggy fixture; your coding agent performs the fix and device verification.
+
 Common installs:
 
 | I use... | Run this |

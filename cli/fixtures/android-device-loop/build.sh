@@ -25,4 +25,4 @@ if [[ ! -f "$out/demo.keystore" ]]; then
   keytool -genkeypair -keystore "$out/demo.keystore" -storepass android -keypass android -alias demo -keyalg RSA -validity 3650 -dname 'CN=Public Demo' >/dev/null 2>&1
 fi
 "$tools_dir/apksigner" sign --ks "$out/demo.keystore" --ks-pass pass:android --out "$out/demo.apk" "$out/aligned.apk"
-echo "Built $out/demo.apk (public demo key, never use for production)."
+echo "Built build/demo.apk (public demo key, never use for production)."
