@@ -11,15 +11,17 @@ Start with a product brief, Figma design, website, or existing app. **Mobile Har
 [![npm version](https://img.shields.io/npm/v/mobile-ai-agents.svg?color=CB3837)](https://www.npmjs.com/package/mobile-ai-agents)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## See it on a real app
+## Build a feature with Mobile Harness
 
-**One request. A working app flow. Evidence you can inspect.**
+**Describe the change. Review the plan. See it running in your app.**
 
-https://github.com/user-attachments/assets/8e887fd1-4f7c-45ac-9188-559eb9fa010d
+The Alive example adds **All, Check-ins, and Alerts filters** to an existing Kotlin Multiplatform app. Start with `/mobile-harness`, describe the feature, approve the scoped plan, and follow implementation through the build and device result.
 
-Follow Alive, a Kotlin Multiplatform app, from the engineering request to the running app and its verification. See a check-in reach the backend, a connection failure leave the saved state unchanged, and a successful retry appear in History.
+https://github.com/user-attachments/assets/9ce0c7a1-31ae-4285-897a-d0c6438e3baf
 
-*The opening uses supplied Claude Code screenshots from a separate planning example. Alive runs on a Pixel 9 Pro emulator with Firebase Emulator Suite and synthetic accounts. The connection failure is deliberately injected; idle pauses are removed. The final History view is a captured device screenshot.*
+*Actual CLI session replay with idle periods omitted, followed by recorded app footage. The final overview uses a captured device screenshot.*
+
+The feature was built and checked on a Pixel 9 Pro Android emulator with Firebase test services and synthetic accounts. Android build and app desktop tests passed; the device checks covered the filters and their empty state. iOS was not tested in this demonstration.
 
 ## Set up your coding tool
 
@@ -45,22 +47,23 @@ Open that same folder in Cursor and send the request below. Installation adds in
 
 ## Make your first request
 
-Paste this into your coding tool's chat, then attach your brief, design link, or issue:
+In Claude Code, run `/mobile-harness`, then describe the feature:
 
 ```text
-Use Mobile Harness for this project.
+Add All, Check-ins, and Alerts filters to this app's History screen.
+Keep the existing framework, architecture, and design system.
+Show a helpful empty state when a filter has no results.
 
-Goal: Add daily check-ins using the attached brief and Figma design.
-Inspect the existing app and keep its framework and architecture.
-Check the build environment and available tools first. Ask which services
-I want to connect, including GitHub, Jira, Figma, and device testing.
-
-Plan the change, implement it, review code and security, then verify the UI
-and API behavior on my selected device. Report what passed and what remains
-unverified. Save the context so I can continue in another session.
+Inspect the app and propose a scoped plan first. After approval, implement
+it, add focused tests, build the app, and show it on my selected emulator.
+Report what passed and what remains unverified. Save the context.
 ```
 
-For a new app, replace the goal with your app idea and target platforms. The workflow starts by clarifying requirements and choosing the stack.
+In Codex or Cursor, start the same request with **“Use Mobile Harness for this project.”** In Antigravity, attach the workflow using the [manual setup guide](docs/antigravity.md).
+
+Attach a product brief, Figma link, or GitHub/Jira issue when it provides the requirements. Ask the workflow to check which project services are available and help connect the ones you need.
+
+For a new app, replace the feature request with your app idea and target platforms. Mobile Harness starts by clarifying requirements and choosing the stack.
 
 ## Use your mobile platform
 
@@ -74,31 +77,11 @@ The workflow adapts to the project you open. Keep the default install for all pl
 | React Native | The project's Node dependencies and its Expo or native build setup | “Fix this React Native flow, run the project checks, and verify it on my selected device.” |
 | Kotlin Multiplatform | The project's JDK/Gradle setup, Android tooling, and Xcode on Mac for iOS | “Implement this shared KMP feature and verify each configured target. Report which targets were tested.” |
 
-### Enable device testing
+### Device testing setup
 
-For example, connect Mobile MCP to Claude Code:
+Device testing supports feature delivery. The main walkthrough focuses on building the feature; the separate QA guide covers `/mobile-mcp-qa`, the test request, device checks, screenshots, and reports.
 
-```bash
-npx mobile-ai-agents mcp setup --client claude
-```
-
-Use the command for your coding tool:
-
-| Tool | Connect Mobile MCP |
-|---|---|
-| Claude Code | `npx mobile-ai-agents mcp setup --client claude` |
-| Codex | `npx mobile-ai-agents mcp setup --client codex` |
-| Cursor | `npx mobile-ai-agents mcp setup --client cursor` |
-| Google Antigravity | [Add Mobile MCP through its MCP settings](docs/antigravity.md#connect-device-testing) |
-
-Reopen your coding tool if needed, start your emulator or simulator, and ask:
-
-```text
-List the available devices. Use my selected test device to verify this flow.
-Capture screenshots and report the result of each step.
-```
-
-[Android setup and troubleshooting](docs/android-device-setup.md) · [Mobile MCP setup, including iOS](docs/mobile-mcp.md) · [Connect Figma](docs/figma-mcp.md)
+[Watch the separate CLI QA walkthrough](https://github.com/salmanashraf/mobile-ai-agents/wiki/Mobile-MCP-QA) · [Mobile MCP setup](docs/mobile-mcp.md) · [Android emulator setup](docs/android-device-setup.md) · [Connect Figma](docs/figma-mcp.md)
 
 <a id="how-it-works"></a>
 
