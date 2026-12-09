@@ -8,8 +8,11 @@ Start with a product brief, Figma design, website, or existing app. **Mobile Har
 
 **Android · iOS · Flutter · React Native · Kotlin Multiplatform**
 
-[![npm version](https://img.shields.io/npm/v/mobile-ai-agents.svg?color=CB3837)](https://www.npmjs.com/package/mobile-ai-agents)
+[![npm version](https://img.shields.io/npm/v/mobile-ai-agents.svg?color=CB3837&label=npm)](https://www.npmjs.com/package/mobile-ai-agents)
+[![npm downloads](https://img.shields.io/npm/dm/mobile-ai-agents?color=CB3837)](https://www.npmjs.com/package/mobile-ai-agents)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/salmanashraf/mobile-ai-agents?style=social)](https://github.com/salmanashraf/mobile-ai-agents/stargazers)
+[![Supported platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Flutter%20%7C%20RN%20%7C%20KMP%20%7C%20Unity%20%7C%20Unreal-brightgreen)](docs/core-loops.md)
 
 ## Build a feature with Mobile Harness
 
