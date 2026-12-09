@@ -132,6 +132,14 @@ If the toolkit is already installed globally, the shorter `mobile-test` command 
 
 This installs Mobile AI Agents for Claude Code. For Cursor, Windsurf, GitHub Copilot, Codex, platform-only installs, and troubleshooting, see [docs/installation.md](docs/installation.md).
 
+Before opening or merging a PR, check the complete diff against the approved paths:
+
+```bash
+npx mobile-ai-agents pr-check --base origin/main --scope androidApp --scope shared
+```
+
+This also catches unrelated inherited commits and local files. Fetch the intended base first and use your project's actual paths. See [PR scope checks](docs/pr-scope-check.md).
+
 Common installs:
 
 | I use... | Run this |
