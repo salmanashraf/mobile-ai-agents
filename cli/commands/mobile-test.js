@@ -6,7 +6,7 @@ const os = require('os');
 const { parseOptions } = require('../lib/options');
 const { inspectMcpConfiguration, setupMcpClient } = require('./mcp');
 
-const SUPPORTED_CLIENTS = new Set(['claude', 'cursor', 'windsurf', 'codex']);
+const SUPPORTED_CLIENTS = new Set(['claude', 'cursor', 'windsurf', 'codex', 'antigravity']);
 
 function detectPlatform(cwd = process.cwd(), fsImpl = fs) {
   if (fsImpl.existsSync(path.join(cwd, 'pubspec.yaml'))) return 'Flutter';
@@ -45,7 +45,7 @@ async function cmdMobileTest(args, options = {}) {
     console.log('  mobile-test');
     console.log('  Detect the app, prepare Mobile MCP, and create a plain-language QA request.');
     console.log('');
-    console.log('  Usage: npx mobile-ai-agents mobile-test [--client codex|claude|cursor|windsurf]');
+    console.log('  Usage: npx mobile-ai-agents mobile-test [--client codex|claude|cursor|windsurf|antigravity]');
     console.log('');
     return null;
   }
@@ -54,7 +54,7 @@ async function cmdMobileTest(args, options = {}) {
   const fsImpl = options.fsImpl || fs;
   const requested = opts.client === true ? null : opts.client;
   if (requested && !SUPPORTED_CLIENTS.has(String(requested))) {
-    throw new Error('Choose claude, cursor, windsurf, or codex for --client.');
+    throw new Error('Choose claude, cursor, windsurf, codex, or antigravity for --client.');
   }
 
   const platform = detectPlatform(cwd, fsImpl);
@@ -73,7 +73,7 @@ async function cmdMobileTest(args, options = {}) {
   console.log('  Mobile test is ready');
   console.log(`  ✓ App detected: ${platform}`);
   if (setup) console.log(`  ✓ Device testing prepared for ${client}`);
-  else console.log('  ! AI tool not detected. Run again with --client codex, claude, cursor, or windsurf.');
+  else console.log('  ! AI tool not detected. Run again with --client codex, claude, cursor, windsurf, or antigravity.');
   console.log(`  ✓ Test request saved: ${requestFile}`);
   console.log('');
   console.log('  Next: restart your AI tool if it was open, then say:');

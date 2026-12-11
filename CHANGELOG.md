@@ -19,6 +19,14 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 - Prerelease package versions now publish to the npm `prerelease` dist-tag instead of `latest`.
 
+## [1.0.60] — 2026-12-11
+
+### Added
+
+- Native Google Antigravity skill installation with local supporting guides, ownership checks, and safe reinstalls (#132).
+- Optional `install --mobile-mcp` setup for supported clients, including Antigravity workspace configuration and QA request preparation.
+- Four-tool packaged-install checks, a first-feature guide, and a five-developer usability trial kit with actual trials pending.
+
 ## [1.0.40] — 2026-10-21
 
 ### Added

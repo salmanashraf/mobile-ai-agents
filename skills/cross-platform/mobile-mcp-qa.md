@@ -20,7 +20,7 @@ For Android, use the Mobile AI Agents setup commands from the app project:
 
 ```bash
 npx mobile-ai-agents doctor --platform android
-npx mobile-ai-agents mcp setup --client <claude|cursor|windsurf|codex>
+npx mobile-ai-agents mcp setup --client <claude|cursor|windsurf|codex|antigravity>
 npx mobile-ai-agents mcp config init \
   --app-id com.example.app \
   --apk app/build/outputs/apk/debug/app-debug.apk \

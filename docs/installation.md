@@ -79,6 +79,7 @@ Choose the tool you use most often:
 | Claude Code | `npx mobile-ai-agents install` |
 | Cursor | `npx mobile-ai-agents install --tool cursor` |
 | Windsurf | `npx mobile-ai-agents install --tool windsurf` |
+| Google Antigravity | `npx mobile-ai-agents install --tool antigravity` |
 | GitHub Copilot | `npx mobile-ai-agents install --tool copilot` |
 | Codex / OpenAI | `npx mobile-ai-agents install --tool codex` |
 | More than one tool | `npx mobile-ai-agents install --tool all` |
@@ -292,3 +293,15 @@ Suggested wiki URL:
 ```text
 https://github.com/salmanashraf/mobile-agency/wiki/Installation
 ```
+
+## Antigravity and combined device setup
+
+From your app folder, run `npx mobile-ai-agents install --tool antigravity --mobile-mcp`. Native skill entrypoints go into `.agents/skills/`, with supporting guides under `.mobile-ai-agents/toolkit/`. Restart Antigravity and invoke `/mobile-harness`. See [Antigravity setup](antigravity.md).
+
+The optional `--mobile-mcp` install flag also supports Claude Code, Codex, Cursor, and Windsurf. It configures the server; it does not install platform SDKs, start devices, or authenticate GitHub, Jira, or Figma. `--tool all` includes Antigravity; `--tool all --mobile-mcp` configures all five supported MCP clients. Copilot has no automatic MCP setup here.
+
+The Antigravity installer preserves conflicting or locally edited files and stops before writing its instruction bundle. Existing Claude, Codex, Cursor, Windsurf, and Copilot instruction installers replace their generated files: review or back up customized instructions before rerunning those installers. MCP setup merges other server entries.
+
+For shell installation from another folder, use `bash /path/to/mobile-ai-agents/install.sh --tool antigravity --mobile-mcp`. A packaged toolkit is required; downloading only the shell script is insufficient for this path.
+
+Follow the [first-feature checklist](first-feature.md) for the first build and a clear verification report.

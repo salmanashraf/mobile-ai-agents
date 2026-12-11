@@ -35,7 +35,9 @@ You need **Node.js 18+**, a supported AI coding tool, and your app project. Open
 | Claude Code | `npx mobile-ai-agents install` | `/mobile-harness` |
 | Codex | `npx mobile-ai-agents install --tool codex` | “Use Mobile Harness for this project.” |
 | Cursor | `npx mobile-ai-agents install --tool cursor` | “Use Mobile Harness for this project.” |
-| Google Antigravity | [Manual setup](docs/antigravity.md) | Attach the Mobile Harness workflow and describe your goal. |
+| Google Antigravity | `npx mobile-ai-agents install --tool antigravity` | `/mobile-harness` |
+
+Add `--mobile-mcp` to install and configure device tools together. Restart your coding tool afterward and approve the server when prompted. [First-feature checklist](docs/first-feature.md).
 
 Also available for [GitHub Copilot and Windsurf](docs/installation.md).
 
@@ -62,7 +64,7 @@ it, add focused tests, build the app, and show it on my selected emulator.
 Report what passed and what remains unverified. Save the context.
 ```
 
-In Codex or Cursor, start the same request with **“Use Mobile Harness for this project.”** In Antigravity, attach the workflow using the [manual setup guide](docs/antigravity.md).
+In Codex or Cursor, start the same request with **“Use Mobile Harness for this project.”** In Antigravity, start a new conversation and run `/mobile-harness`. [Antigravity setup](docs/antigravity.md).
 
 Attach a product brief, Figma link, or GitHub/Jira issue when it provides the requirements. Ask the workflow to check which project services are available and help connect the ones you need.
 

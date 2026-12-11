@@ -8,6 +8,8 @@ const os = require('os');
 const readline = require('readline');
 const { createCommandRouter } = require('./commands/router');
 const { parseOptions } = require('./lib/options');
+const { installAntigravity } = require('./lib/antigravity-install');
+const { setupMcpClient } = require('./commands/mcp');
 
 const REPO = 'salmanashraf/mobile-ai-agents';
 const BRANCH = 'main';
@@ -1120,13 +1122,23 @@ async function cmdStart(args) {
 }
 
 async function cmdInstall(args) {
+  if (args.includes('--help') || args.includes('-h')) return cmdHelp();
   let platform = 'all';
   let tool = 'claude';
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--platform' || args[i] === '-p') platform = args[++i];
-    if (args[i] === '--tool'     || args[i] === '-t') tool     = args[++i];
+    else if (args[i] === '--tool' || args[i] === '-t') tool = args[++i];
+    else if (args[i] !== '--mobile-mcp') throw new Error(`Unknown install option: ${args[i]}`);
   }
+
+  const supportedTools = ['claude', 'cursor', 'windsurf', 'copilot', 'codex', 'antigravity', 'all'];
+  if (!supportedTools.includes(tool)) throw new Error(`Unknown tool: ${tool}. Use ${supportedTools.join(', ')}.`);
+  if (!['all', 'android', 'ios', 'flutter', 'rn', 'gaming', 'cross'].includes(platform)) {
+    throw new Error(`Unknown platform: ${platform}`);
+  }
+  const mobileMcp = args.includes('--mobile-mcp');
+  if (mobileMcp && tool === 'copilot') throw new Error('--mobile-mcp supports claude, cursor, codex, windsurf, or antigravity.');
 
   const platforms = platform === 'all'
     ? ['android', 'ios', 'flutter', 'rn', 'gaming', 'cross']
@@ -1145,6 +1157,24 @@ async function cmdInstall(args) {
   if (tool === 'windsurf' || tool === 'all') await installForWindsurf(platforms);
   if (tool === 'copilot'  || tool === 'all') await installForCopilot(platforms);
   if (tool === 'codex'    || tool === 'all') await installForCodex(platforms);
+  if (tool === 'antigravity' || tool === 'all') {
+    const { agentNames, skillNames } = collectItems(platforms);
+    const entries = new Map();
+    for (const name of agentNames) entries.set(name, [AGENTS[name].file]);
+    for (const name of skillNames) entries.set(name, [...(entries.get(name) || []), SKILLS[name].file]);
+    for (const name of ALL_WORKFLOWS) entries.set(workflowCommandName(name), [WORKFLOWS[name].file]);
+    const result = installAntigravity({ packageRoot: PACKAGE_ROOT, cwd: process.cwd(), entries });
+    console.log(`  Antigravity: ${result.skills} skills installed in .agents/skills/`);
+    console.log('  Start a new conversation in this project and run /mobile-harness.');
+  }
+  if (mobileMcp) {
+    const clients = tool === 'all' ? ['claude', 'cursor', 'codex', 'windsurf', 'antigravity'] : [tool];
+    for (const client of clients) {
+      const result = setupMcpClient(client);
+      console.log(`  Mobile MCP configured for ${client}: ${result.file}`);
+    }
+    console.log('  Restart your coding tool and approve the MCP server when prompted. Device tooling is required separately.');
+  }
 
   console.log('');
   console.log(green(bold('  Done. Happy shipping.')));
@@ -1406,6 +1436,7 @@ function cmdList() {
   console.log(dim('    npx mobile-ai-agents install                         # everything (claude)'));
   console.log(dim('    npx mobile-ai-agents install --platform android      # android only'));
   console.log(dim('    npx mobile-ai-agents install --tool cursor           # cursor only'));
+  console.log(dim('    npx mobile-ai-agents install --tool antigravity --mobile-mcp # Antigravity + device tools'));
   console.log(dim('    npx mobile-ai-agents install --tool windsurf         # windsurf only'));
   console.log(dim('    npx mobile-ai-agents install --tool copilot          # github copilot'));
   console.log(dim('    npx mobile-ai-agents install --tool codex            # openai codex (AGENTS.md)'));
@@ -1446,7 +1477,9 @@ function cmdHelp() {
   console.log('');
   console.log('  Install options:');
   console.log('    --platform  android | ios | flutter | rn | gaming | cross | all  (default: all)');
-  console.log('    --tool      claude | cursor | windsurf | copilot | codex | all   (default: claude)');
+  console.log('    --tool      claude | cursor | windsurf | copilot | codex | antigravity | all   (default: claude)');
+  console.log('');
+  console.log('    --mobile-mcp Configure Mobile MCP for the selected supported tool(s)');
   console.log('');
   console.log('  What gets installed per tool:');
   console.log('');
@@ -1462,6 +1495,9 @@ function cmdHelp() {
   console.log('    copilot   All agents + skills      → .github/copilot-instructions.md');
   console.log('');
   console.log('    codex     All agents/skills/workflows → AGENTS.md');
+  console.log('');
+  console.log('    antigravity Skills → .agents/skills/<name>/SKILL.md');
+  console.log('                Guides → .mobile-ai-agents/toolkit/');
   console.log('');
   console.log('  Examples:');
   console.log(dim('    npx mobile-ai-agents figma tools init'));
