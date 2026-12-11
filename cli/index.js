@@ -1165,6 +1165,8 @@ async function cmdInstall(args) {
     for (const name of ALL_WORKFLOWS) entries.set(workflowCommandName(name), [WORKFLOWS[name].file]);
     const result = installAntigravity({ packageRoot: PACKAGE_ROOT, cwd: process.cwd(), entries });
     console.log(`  Antigravity: ${result.skills} skills installed in .agents/skills/`);
+    console.log('  Antigravity itself is required separately: https://antigravity.google/download/');
+    console.log('  For Antigravity CLI, run agy login, then agy login --status to check sign-in.');
     console.log('  Start a new conversation in this project and run /mobile-harness.');
   }
   if (mobileMcp) {
@@ -1246,7 +1248,7 @@ function cmdMemory(args) {
   const sub = args[0];
   const opts = parseOptions(args.slice(1));
 
-  if (!sub || sub === 'help' || sub === '--help' || sub === '-h') {
+  if (!sub || sub === 'help' || sub === '--help' || sub === '-h' || opts.help || opts._.includes('-h')) {
     console.log('');
     console.log(bold('  npx mobile-ai-agents memory <command> [options]'));
     console.log('');

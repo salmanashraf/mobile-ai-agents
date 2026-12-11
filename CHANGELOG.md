@@ -19,6 +19,14 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 - Prerelease package versions now publish to the npm `prerelease` dist-tag instead of `latest`.
 
+## [1.0.61] — 2026-12-12
+
+### Changed
+
+- Memory subcommand `--help` and `-h` now return help without creating or modifying a memory store.
+- Antigravity install output and first-feature guides distinguish toolkit installation from coding-tool installation and Google sign-in (#134).
+- Added a scoped Alive Android feature validation report with device screenshots, API failure/recovery evidence, and explicit pending Antigravity and human-trial checks.
+
 ## [1.0.60] — 2026-12-11
 
 ### Added
