@@ -15,6 +15,12 @@ You need Node.js 18+, an installed coding tool, and the app's build dependencies
 
 Restart the tool after installation. Omit `--mobile-mcp` when device testing is not needed. Review customized instruction files before installing: legacy tool installers can replace them. [Installation details](installation.md).
 
+### Sign in before starting
+
+The installer adds toolkit instructions, not the coding tool or its account. Sign in to your chosen coding tool separately. For Antigravity CLI, use `agy login`, then `agy login --status`. If `agy` is missing, follow [Antigravity setup](antigravity.md#sign-in-to-antigravity-itself). No API key is needed for that Google sign-in path.
+
+An installed instruction file, authenticated agent, configured MCP server, successful build, and working device flow are separate checks. Do not count one as proof of the next.
+
 ## 2. Describe the outcome
 
 Paste this after starting Mobile Harness, replacing the feature with your own:
@@ -48,3 +54,5 @@ If a stage fails, keep the exact error, expected result, tool and package versio
 ## Validation status
 
 Automated isolated-project checks cover packaged installation, instruction entrypoints, and MCP configuration for the four tools above. They do not prove live skill discovery, model behavior, successful app builds on every platform, or human usability. The [five-developer trial](onboarding-trial.md) tracks that remaining evidence separately.
+
+[Read the scoped Android validation and observed onboarding blockers](onboarding-validation-2026-12-12.md). This maintainer-run check does not replace live Antigravity validation or the five-developer trial.

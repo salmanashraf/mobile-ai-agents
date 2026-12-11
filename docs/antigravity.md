@@ -8,6 +8,21 @@ npx mobile-ai-agents install --tool antigravity --mobile-mcp
 
 Omit `--mobile-mcp` if you only want the engineering skills. Use `--platform android`, `ios`, `flutter`, `rn`, or `gaming` to narrow the platform entrypoints; shared workflows remain available.
 
+## Sign in to Antigravity itself
+
+The toolkit installer adds skills and optional MCP configuration. It does not install Antigravity or sign in to your Google account.
+
+If `agy` is not found, install the CLI using [Google’s official download instructions](https://antigravity.google/download/). Then run:
+
+```bash
+agy login
+agy login --status
+```
+
+Complete Google sign-in in your browser. A successful status check is a prerequisite for an agent run, not proof that skills or device tools work. There is no API key to copy for this sign-in path. Use provider-supported secret settings for other services; keep credentials out of chat, project documentation, and source control.
+
+Sign in before trying headless agent runs. During the December 12 validation, an unauthenticated print-mode attempt did not complete within the 40-second test bound. Authentication is a separate gate; do not treat a CLI binary or an installed skill as a working agent. See [Google’s authentication guide](https://antigravity.google/docs/install/).
+
 ## Start a feature
 
 Open the same app folder in Antigravity and start a new conversation. In the CLI, `/skills reload` also refreshes discovered skills. Run:
@@ -53,7 +68,7 @@ Use my selected test device to verify the new feature, capture screenshots,
 and report each result. Mark unavailable checks as unverified.
 ```
 
-A successful device-list call proves the server is reachable. Configuration files alone do not. See [Mobile MCP](mobile-mcp.md) and [Android device setup](android-device-setup.md) for platform requirements.
+`agy mcp list` manages the global CLI configuration and is not sufficient evidence that a workspace server loaded. Ask the agent to list devices from this project after signing in. A successful device-list call proves the server is reachable. Configuration files alone do not. See [Mobile MCP](mobile-mcp.md) and [Android device setup](android-device-setup.md) for platform requirements.
 
 The optional `npx mobile-ai-agents mobile-test --client antigravity` helper prepares QA instructions and MCP configuration; it does not execute device testing itself. Ask the connected coding agent to run the generated request.
 
