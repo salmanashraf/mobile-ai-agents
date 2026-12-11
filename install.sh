@@ -1,12 +1,13 @@
 #!/bin/bash
 
 # Mobile AI Agents — One-command installer
-# Usage: ./install.sh [--platform android|ios|flutter|rn|gaming|all] [--tool claude|cursor|windsurf|copilot|codex|all]
+# Usage: ./install.sh [--platform android|ios|flutter|rn|gaming|all] [--tool claude|cursor|windsurf|copilot|codex|antigravity|all]
 
 set -e
 
 PLATFORM="all"
 TOOL="claude"
+MOBILE_MCP="false"
 CLAUDE_AGENTS_DIR="$HOME/.claude/agents"
 CLAUDE_COMMANDS_DIR="$HOME/.claude/commands"
 
@@ -15,11 +16,25 @@ while [[ "$#" -gt 0 ]]; do
     case $1 in
         --platform) PLATFORM="$2"; shift ;;
         --tool) TOOL="$2"; shift ;;
+        --mobile-mcp) MOBILE_MCP="true" ;;
         android|ios|flutter|rn|gaming) PLATFORM="$1" ;;
         *) echo "Unknown parameter: $1"; exit 1 ;;
     esac
     shift
 done
+
+# Native skill installation and combined MCP setup share the packaged CLI.
+case "$TOOL" in
+    claude|cursor|windsurf|copilot|codex|antigravity|all) ;;
+    *) echo "Unknown tool: $TOOL"; exit 1 ;;
+esac
+if [[ "$TOOL" == "antigravity" || "$TOOL" == "all" || "$MOBILE_MCP" == "true" ]]; then
+    SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+    if [[ "$MOBILE_MCP" == "true" ]]; then
+        exec node "$SCRIPT_DIR/cli/index.js" install --platform "$PLATFORM" --tool "$TOOL" --mobile-mcp
+    fi
+    exec node "$SCRIPT_DIR/cli/index.js" install --platform "$PLATFORM" --tool "$TOOL"
+fi
 
 echo ""
 echo "Mobile AI Agents Installer"

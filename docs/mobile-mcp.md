@@ -39,7 +39,7 @@ From an Android app project, run the environment doctor and configure your AI cl
 
 ```bash
 npx mobile-ai-agents doctor --platform android
-npx mobile-ai-agents mcp setup --client <claude|cursor|windsurf|codex>
+npx mobile-ai-agents mcp setup --client <claude|cursor|windsurf|codex|antigravity>
 npx mobile-ai-agents mcp config init --app-id com.example.app
 ```
 
@@ -186,3 +186,5 @@ For auditable handoff, run the `device-proof-report` workflow after `/mobile-mcp
 
 - Mobile MCP GitHub: https://github.com/mobile-next/mobile-mcp
 - Mobile MCP package: https://www.npmjs.com/package/@mobilenext/mobile-mcp
+
+For Google Antigravity, `--client antigravity` writes the workspace `.agents/mcp_config.json`. You can install engineering skills and configure this server together with `npx mobile-ai-agents install --tool antigravity --mobile-mcp`. See [Antigravity setup](antigravity.md).

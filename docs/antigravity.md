@@ -1,63 +1,62 @@
-# Google Antigravity: manual setup
+# Google Antigravity setup
 
-Use Mobile Harness in Antigravity by attaching its workflow from a local copy of this toolkit. There is currently no `--tool antigravity` installer or `--client antigravity` MCP setup flag. This guide is a manual configuration path; it has not been validated in a live Antigravity session.
+Run this from your app project with Node.js 18+ installed:
 
-## Load Mobile Harness
-
-1. Clone the toolkit into a separate folder from your app:
-
-   ```bash
-   git clone https://github.com/salmanashraf/mobile-ai-agents.git ~/mobile-ai-agents
-   ```
-
-2. Open your **app project** in Antigravity. Attach `~/mobile-ai-agents/workflows/mobile-harness.md` to the conversation using its file attachment control. If a path outside the workspace is inaccessible, add the toolkit folder to your workspace or attach the file through the editor.
-3. Send this request, replacing the goal with your own:
-
-   ```text
-   Use the attached Mobile Harness workflow for my app project.
-   The toolkit is at ~/mobile-ai-agents; resolve its referenced agents,
-   skills, and workflows from that folder. Keep changes in my app project.
-
-   Goal: Implement daily check-ins using my product brief and Figma design.
-   First inspect the app, check the build environment, and ask which services
-   I want to connect. Plan, implement, review, and verify the work.
-   Report evidence and anything unverified. Save decisions and next steps.
-   ```
-
-4. Before implementation, ask Antigravity to identify the workflow file it read and confirm that it can open the referenced toolkit files. Resolve access errors before continuing.
-
-For a persistent reminder, add a workspace rule through **Customizations → Rules** that points to your local toolkit and asks the agent to read Mobile Harness when requested. Keep the rule short; attach or read the full workflow on demand. Antigravity supports workspace `AGENTS.md`, `GEMINI.md`, and modular rules. See [Google's rules documentation](https://antigravity.google/docs/rules/).
-
-## Connect device testing
-
-In Antigravity IDE, open **… → MCP Servers → Manage MCP Servers → View raw config**. Merge this server into the existing `mcpServers` object, preserving other entries:
-
-```json
-{
-  "mcpServers": {
-    "mobile-mcp": {
-      "command": "npx",
-      "args": ["-y", "@mobilenext/mobile-mcp@latest"]
-    }
-  }
-}
+```bash
+npx mobile-ai-agents install --tool antigravity --mobile-mcp
 ```
 
-For Antigravity App, use **Customizations → Installed → MCP Servers → Add MCP Server**. Follow [Google's MCP setup instructions](https://antigravity.google/docs/mcp/) for your installed surface.
+Omit `--mobile-mcp` if you only want the engineering skills. Use `--platform android`, `ios`, `flutter`, `rn`, or `gaming` to narrow the platform entrypoints; shared workflows remain available.
 
-Start your emulator, simulator, or connected test device. Then ask:
+## Start a feature
+
+Open the same app folder in Antigravity and start a new conversation. In the CLI, `/skills reload` also refreshes discovered skills. Run:
 
 ```text
-List the available devices using Mobile MCP.
-Report the device names and any connection errors before running QA.
-Use my selected device to verify the check-in flow, capture screenshots,
-and report each result. Do not mark an unavailable check as passed.
+/mobile-harness
+Add a History filter to this app using the existing architecture and design.
+Inspect the project and propose a scoped plan first. After approval, implement
+it, run focused tests, build it, and verify on my selected device.
+Report evidence and anything unverified. Save context for the next session.
 ```
 
-Seeing a configured server is only the setup step. A successful device-list call confirms that the device tools are reachable. See [Mobile MCP](mobile-mcp.md) for platform prerequisites and [Android setup](android-device-setup.md) for emulator troubleshooting.
+Attach your brief, design link, or issue as needed. Ask the agent to identify the bundled guide it read before relying on the workflow. See the [first-feature checklist](first-feature.md).
+
+## What gets installed
+
+| Location in your app | Purpose |
+|---|---|
+| `.agents/skills/<name>/SKILL.md` | Discoverable skill entrypoints, including `/mobile-harness` and `/mobile-mcp-qa` |
+| `.mobile-ai-agents/toolkit/` | Local supporting agents, skills, workflows, docs, and helpers from the installed package |
+| `.mobile-ai-agents/antigravity-install.json` | Ownership hashes for safe reinstalls and upgrades |
+| `.agents/mcp_config.json` | Optional workspace Mobile MCP server configuration |
+
+Short entrypoints read detailed guides only when needed. This avoids preloading the entire toolkit into Antigravity's instruction budget. Naming collisions between agents and skills share one entrypoint; workflow collisions receive `-workflow`, such as `/mobile-harness-workflow`.
+
+Rerunning updates unchanged installer-owned files. Conflicting user files and locally edited installed files are preserved, and the instruction install stops before writing its bundle. Review or move the conflicting file before retrying. Narrower platform reinstalls are additive; they do not delete earlier entrypoints. Symbolic-link destinations are rejected. Keep the ownership manifest if you want upgrades to recognize installer-owned files.
+
+These paths follow Google's [skills](https://antigravity.google/docs/skills/), [rules](https://antigravity.google/docs/rules/), and [MCP](https://antigravity.google/docs/mcp/) conventions. Automated checks verify packaged files and configuration. Live skill discovery and agent behavior in Antigravity remain unverified by those checks.
+
+## Verify Mobile MCP
+
+You can configure it later with:
+
+```bash
+npx mobile-ai-agents mcp setup --client antigravity
+```
+
+Other MCP server entries are preserved. Restart Antigravity and approve the server if prompted. Start an emulator, simulator, or connected test phone, then ask:
+
+```text
+List available devices using Mobile MCP. Report connection errors.
+Use my selected test device to verify the new feature, capture screenshots,
+and report each result. Mark unavailable checks as unverified.
+```
+
+A successful device-list call proves the server is reachable. Configuration files alone do not. See [Mobile MCP](mobile-mcp.md) and [Android device setup](android-device-setup.md) for platform requirements.
+
+The optional `npx mobile-ai-agents mobile-test --client antigravity` helper prepares QA instructions and MCP configuration; it does not execute device testing itself. Ask the connected coding agent to run the generated request.
 
 ## Connect project services
 
-Add GitHub, Jira, or Figma through Antigravity's MCP settings using each provider's supported server and authentication flow. Ask Mobile Harness which connections the task needs before granting access. Installing this toolkit does not connect accounts.
-
-For design work, follow [Figma setup and verification](figma-mcp.md). For every service, request a read-only check against the intended project or file before starting work that depends on it. Report unavailable tools or access failures explicitly.
+Ask Mobile Harness which of GitHub, Jira, Figma, or other MCP tools the task needs. Add them through Antigravity's MCP settings using each provider's authentication flow, then request a read-only check against the intended project. Installing this toolkit does not connect accounts. See [Figma setup](figma-mcp.md).

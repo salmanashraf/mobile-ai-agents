@@ -12,6 +12,7 @@ const PROJECT_CONFIG_PATH = path.join('.mobile-ai-agents', 'android-device.json'
 
 const JSON_CLIENTS = {
   claude: ({ cwd }) => path.join(cwd, '.mcp.json'),
+  antigravity: ({ cwd }) => path.join(cwd, '.agents', 'mcp_config.json'),
   cursor: ({ cwd }) => path.join(cwd, '.cursor', 'mcp.json'),
   windsurf: ({ homedir }) => path.join(homedir, '.codeium', 'windsurf', 'mcp_config.json'),
 };
@@ -40,7 +41,7 @@ function resolveClientConfig(client, options = {}) {
   if (client === 'codex') return path.join(homedir, '.codex', 'config.toml');
   const resolver = JSON_CLIENTS[client];
   if (!resolver) {
-    throw new Error('Unsupported MCP client. Use claude, cursor, windsurf, or codex.');
+    throw new Error('Unsupported MCP client. Use claude, cursor, windsurf, codex, or antigravity.');
   }
   return resolver({ cwd, homedir });
 }
@@ -200,6 +201,7 @@ function knownMcpConfigFiles(options = {}) {
   return [
     { client: 'claude', format: 'json', file: path.join(cwd, '.mcp.json') },
     { client: 'cursor', format: 'json', file: path.join(cwd, '.cursor', 'mcp.json') },
+    { client: 'antigravity', format: 'json', file: path.join(cwd, '.agents', 'mcp_config.json') },
     { client: 'windsurf', format: 'json', file: path.join(homedir, '.codeium', 'windsurf', 'mcp_config.json') },
     { client: 'codex', format: 'toml', file: path.join(homedir, '.codex', 'config.toml') },
   ];
@@ -241,7 +243,7 @@ function printMcpHelp() {
   console.log('  Mobile MCP setup');
   console.log('');
   console.log('  Commands:');
-  console.log('    mobile-ai-agents mcp setup --client <claude|cursor|windsurf|codex>');
+  console.log('    mobile-ai-agents mcp setup --client <claude|cursor|windsurf|codex|antigravity>');
   console.log('    mobile-ai-agents mcp config init --app-id com.example.app [options]');
   console.log('    mobile-ai-agents mcp config validate [--json]');
   console.log('');
