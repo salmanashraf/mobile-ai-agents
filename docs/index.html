@@ -348,12 +348,12 @@
 
     <div class="hero-install">
       <span class="prompt">$</span>
-      <span class="cmd" id="install-cmd">npx mobile-ai-agents install</span>
+      <span class="cmd" id="install-cmd">npx mobile-ai-agents setup</span>
       <button class="copy-btn" onclick="copyInstall()">copy</button>
     </div>
     <br>
     <span class="hero-sub">
-      or <a href="https://github.com/salmanashraf/mobile-ai-agents">clone the repo</a> and run <code>./install.sh</code>
+      <a href="setup.md">Setup guide</a> &nbsp;·&nbsp; Start with <code>/mobile-harness</code>
       &nbsp;·&nbsp; <a href="mobile-harness-enterprise.md">Enterprise Harness</a>
     </span>
   </div>
@@ -684,25 +684,23 @@
   <div class="container">
     <div class="section-label">Install</div>
     <h2>One command. All platforms.</h2>
-    <p class="section-sub">Works with Claude Code, Cursor, and Windsurf.</p>
+    <p class="section-sub">Guided project setup for Claude Code, Codex, Cursor, and Antigravity.</p>
 
     <div class="install-tabs">
       <button class="tab-btn active" onclick="showTab('npx', this)">npx</button>
-      <button class="tab-btn" onclick="showTab('bash', this)">bash</button>
+      <button class="tab-btn" onclick="showTab('bash', this)">classic bash</button>
       <button class="tab-btn" onclick="showTab('android', this)">android only</button>
       <button class="tab-btn" onclick="showTab('cursor', this)">cursor</button>
     </div>
 
     <div class="code-block" id="tab-npx">
-      <span class="comment"># Install everything for Claude Code (runs from GitHub, no npm needed)</span><br>
-      <span class="cmd2">npx mobile-ai-agents install</span><br><br>
-      <span class="comment"># Install by platform</span><br>
-      <span class="cmd2">npx mobile-ai-agents install</span> <span class="flag">--platform</span> <span class="val">android</span><br>
-      <span class="cmd2">npx mobile-ai-agents install</span> <span class="flag">--platform</span> <span class="val">ios</span><br>
-      <span class="cmd2">npx mobile-ai-agents install</span> <span class="flag">--platform</span> <span class="val">flutter</span><br><br>
-      <span class="comment"># Install a single agent or skill</span><br>
-      <span class="cmd2">npx mobile-ai-agents add agent crasher</span><br>
-      <span class="cmd2">npx mobile-ai-agents add skill grill-mobile</span>
+      <span class="comment"># Run from your app folder and choose your coding tool</span><br>
+      <span class="cmd2">npx mobile-ai-agents setup</span><br><br>
+      <span class="comment"># Or choose a tool and optional connections explicitly</span><br>
+      <span class="cmd2">npx mobile-ai-agents setup</span> <span class="flag">--client</span> <span class="val">codex</span> <span class="flag">--connect</span> <span class="val">mobile-mcp,figma</span><br><br>
+      <span class="comment"># Read-only readiness check</span><br>
+      <span class="cmd2">npx mobile-ai-agents setup</span> <span class="flag">--client</span> <span class="val">antigravity</span> <span class="flag">--check</span><br><br>
+      <a href="setup.md">Read the guided setup reference →</a>
     </div>
     <div class="code-block" id="tab-bash" style="display:none">
       <span class="comment"># Clone and install</span><br>
@@ -714,9 +712,9 @@
       <span class="cmd2">./install.sh</span> <span class="flag">--platform</span> <span class="val">ios</span>
     </div>
     <div class="code-block" id="tab-android" style="display:none">
-      <span class="comment"># Android agents: AXIOM, RETAINER, FREEZE + cross-platform team</span><br>
-      <span class="comment"># Android skills: 5 android + cross-platform skills</span><br>
-      <span class="cmd2">npx mobile-ai-agents install</span> <span class="flag">--platform</span> <span class="val">android</span><br><br>
+      <span class="comment"># Android engineering skills and shared workflows</span><br>
+      <span class="comment"># Choose your coding tool and prepare optional device testing</span><br>
+      <span class="cmd2">npx mobile-ai-agents setup</span> <span class="flag">--client</span> <span class="val">claude</span> <span class="flag">--platform</span> <span class="val">android</span> <span class="flag">--connect</span> <span class="val">mobile-mcp</span><br><br>
       <span class="comment"># Or just one Android agent</span><br>
       <span class="cmd2">npx mobile-ai-agents add agent axiom</span><br>
       <span class="cmd2">npx mobile-ai-agents add agent anr-investigation</span><br>
@@ -726,12 +724,10 @@
       <a href="android-device-setup.md">Read the Android Device QA Setup guide →</a>
     </div>
     <div class="code-block" id="tab-cursor" style="display:none">
-      <span class="comment"># Install for Cursor (.cursorrules in current project)</span><br>
-      <span class="cmd2">npx mobile-ai-agents install</span> <span class="flag">--tool</span> <span class="val">cursor</span><br><br>
-      <span class="comment"># Or for Windsurf</span><br>
-      <span class="cmd2">npx mobile-ai-agents install</span> <span class="flag">--tool</span> <span class="val">windsurf</span><br><br>
-      <span class="comment"># Both tools, all platforms</span><br>
-      <span class="cmd2">npx mobile-ai-agents install</span> <span class="flag">--tool</span> <span class="val">all</span>
+      <span class="comment"># Cursor project rules, with optional device and design tools</span><br>
+      <span class="cmd2">npx mobile-ai-agents setup</span> <span class="flag">--client</span> <span class="val">cursor</span> <span class="flag">--connect</span> <span class="val">mobile-mcp,figma</span><br><br>
+      <span class="comment"># Follow the printed sign-in and first-feature steps</span><br>
+      <a href="setup.md">Setup details and other coding tools →</a>
     </div>
   </div>
 </section>
@@ -749,7 +745,7 @@
 
 <script>
   function copyInstall() {
-    navigator.clipboard.writeText('npx mobile-ai-agents install').then(() => {
+    navigator.clipboard.writeText(document.getElementById('install-cmd').textContent.trim()).then(() => {
       const btn = document.querySelector('.copy-btn');
       btn.textContent = 'copied!';
       setTimeout(() => btn.textContent = 'copy', 2000);

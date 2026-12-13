@@ -5,7 +5,8 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const TOOLKIT = '.mobile-ai-agents/toolkit';
-const MANIFEST = '.mobile-ai-agents/antigravity-install.json';
+const CLIENTS = ['claude', 'codex', 'cursor', 'antigravity'];
+const manifestPath = client => `.mobile-ai-agents/${client}-install.json`;
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
 
 function checkDestination(cwd, relative) {
@@ -37,16 +38,21 @@ function description(name, files, packageRoot) {
   return `Use ${heading.replace(/[*`]/g, '').slice(0, 220)} for the corresponding mobile engineering task. Read the bundled guide for inputs and outputs.`;
 }
 
-function skillEntry(name, files, packageRoot) {
+function skillEntry(name, files, packageRoot, client) {
   if (!/^[a-z0-9-]{1,63}$/.test(name)) throw new Error(`Invalid skill name: ${name}`);
-  const references = files.map(file => `- [${file}](../../../${TOOLKIT}/${file})`).join('\n');
+  const prefix = client === 'cursor' ? '../../' : '../../../';
+  const references = files.map(file => `- [${file}](${prefix}${TOOLKIT}/${file})`).join('\n');
   const workflow = name === 'mobile-harness'
-    ? `\nFor the full delivery flow, also read [Mobile Harness workflow](../../../${TOOLKIT}/workflows/mobile-harness.md).\n`
+    ? `\nFor the full delivery flow, also read [Mobile Harness workflow](${prefix}${TOOLKIT}/workflows/mobile-harness.md).\n`
     : '';
-  return `---\nname: ${name}\ndescription: ${JSON.stringify(description(name, files, packageRoot))}\n---\n\nRead the following bundled guide${files.length > 1 ? 's' : ''} when this skill applies:\n\n${references}\n${workflow}\nResolve toolkit-relative paths in those guides from \`${TOOLKIT}/\` in the app workspace. Read only the supporting resources needed for the user's task. Keep app changes in the app project.\n\nUse the project's existing platform and architecture unless the user requests a change. Inspect available tools and account access before relying on them. Configuration alone does not prove a service or device is connected. Report verification evidence and anything unverified.\n`;
+  const header = client === 'cursor' ? `description: ${JSON.stringify(description(name, files, packageRoot))}\nalwaysApply: false` : `name: ${name}\ndescription: ${JSON.stringify(description(name, files, packageRoot))}`;
+  return `---\n${header}\n---\n\nRead the following bundled guide${files.length > 1 ? 's' : ''} when this skill applies:\n\n${references}\n${workflow}\nResolve toolkit-relative paths in those guides from \`${TOOLKIT}/\` in the app workspace. Read only the supporting resources needed for the user's task. Keep app changes in the app project.\n\nUse the project's existing platform and architecture unless the user requests a change. Inspect available tools and account access before relying on them. Configuration alone does not prove a service or device is connected. Report verification evidence and anything unverified.\n`;
+
 }
 
-function installAntigravity({ packageRoot, cwd, entries }) {
+function planProjectToolkit({ packageRoot, cwd, entries, client = 'antigravity', extraFiles = new Map() }) {
+  if (!CLIENTS.includes(client)) throw new Error('Unsupported project installer client.');
+  const MANIFEST = manifestPath(client);
   cwd = fs.realpathSync(cwd);
   const files = new Map();
   function collect(relative) {
@@ -65,9 +71,14 @@ function installAntigravity({ packageRoot, cwd, entries }) {
     for (const source of sources) {
       if (!files.has(`${TOOLKIT}/${source}`)) throw new Error(`Missing bundled guide: ${source}`);
     }
-    files.set(`.agents/skills/${name}/SKILL.md`, Buffer.from(skillEntry(name, sources, packageRoot)));
+    const entry = client === 'cursor' ? `.cursor/rules/${name}.mdc` : `${client === 'claude' ? '.claude' : '.agents'}/skills/${name}/SKILL.md`;
+    files.set(entry, Buffer.from(skillEntry(name, sources, packageRoot, client)));
   }
 
+  for (const [relative, content] of extraFiles) {
+    if (files.has(relative)) throw new Error('Duplicate managed install path.');
+    files.set(relative, Buffer.from(content));
+  }
   const manifestFile = checkDestination(cwd, MANIFEST);
   let previous = { version: 1, files: {} };
   if (fs.existsSync(manifestFile)) {
@@ -75,6 +86,15 @@ function installAntigravity({ packageRoot, cwd, entries }) {
     if (previous.version !== 1 || !previous.files || typeof previous.files !== 'object' || Array.isArray(previous.files)) {
       throw new Error(`Invalid ownership manifest: ${MANIFEST}`);
     }
+  }
+  const ownership = [previous.files];
+  // Shared bundled guides can be owned by another client installed by this toolkit.
+  for (const other of CLIENTS.filter(name => name !== client)) {
+    const file = checkDestination(cwd, manifestPath(other));
+    if (!fs.existsSync(file)) continue;
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (data.version !== 1 || !data.files || typeof data.files !== 'object' || Array.isArray(data.files)) throw new Error('Invalid toolkit ownership manifest.');
+    ownership.push(data.files);
   }
   const nextHashes = { ...previous.files };
   // Preflight the entire plan before touching any files.
@@ -84,23 +104,31 @@ function installAntigravity({ packageRoot, cwd, entries }) {
     if (fs.existsSync(destination)) {
       if (!fs.statSync(destination).isFile()) throw new Error(`Install path is not a file: ${relative}`);
       const actual = hash(fs.readFileSync(destination));
-      if (actual !== expected && actual !== previous.files[relative]) {
+      if (actual !== expected && !ownership.some(owned => owned[relative] === actual)) {
         throw new Error(`Preserved existing file: ${relative}. Move it aside or review your changes before retrying.`);
       }
     }
     nextHashes[relative] = expected;
   }
-  let changed = 0;
-  for (const [relative, content] of files) {
-    const destination = path.join(cwd, relative);
-    if (fs.existsSync(destination) && hash(fs.readFileSync(destination)) === hash(content)) continue;
-    fs.mkdirSync(path.dirname(destination), { recursive: true });
-    fs.writeFileSync(destination, content);
-    changed++;
+  const changes = [...files].filter(([relative, content]) => !fs.existsSync(path.join(cwd, relative)) || hash(fs.readFileSync(path.join(cwd, relative))) !== hash(content)).length;
+  function apply() {
+    let changed = 0;
+    for (const [relative, content] of files) {
+      const destination = path.join(cwd, relative);
+      if (fs.existsSync(destination) && hash(fs.readFileSync(destination)) === hash(content)) continue;
+      fs.mkdirSync(path.dirname(destination), { recursive: true });
+      fs.writeFileSync(destination, content);
+      changed++;
+    }
+    const manifest = `${JSON.stringify({ version: 1, packageVersion: JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8')).version, files: nextHashes }, null, 2)}\n`;
+    if (!fs.existsSync(manifestFile) || fs.readFileSync(manifestFile, 'utf8') !== manifest) fs.writeFileSync(manifestFile, manifest);
+    return { skills: entries.size, changed };
   }
-  const manifest = `${JSON.stringify({ version: 1, packageVersion: JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8')).version, files: nextHashes }, null, 2)}\n`;
-  if (!fs.existsSync(manifestFile) || fs.readFileSync(manifestFile, 'utf8') !== manifest) fs.writeFileSync(manifestFile, manifest);
-  return { skills: entries.size, changed };
+  return { skills: entries.size, changes, apply };
 }
 
-module.exports = { installAntigravity };
+function installAntigravity(options) {
+  return planProjectToolkit({ ...options, client: 'antigravity' }).apply();
+}
+
+module.exports = { installAntigravity, planProjectToolkit, checkDestination, hash };

@@ -16,6 +16,7 @@ function createCommandRouter(legacyHandlers) {
     ['start', legacyHandlers.start],
     ['build', cmdBuild],
     ['install', legacyHandlers.install],
+    ['setup', legacyHandlers.setup],
     ['add', legacyHandlers.add],
     ['memory', legacyHandlers.memory],
     ['list', legacyHandlers.list],

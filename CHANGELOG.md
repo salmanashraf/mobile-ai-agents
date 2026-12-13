@@ -19,6 +19,18 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 - Prerelease package versions now publish to the npm `prerelease` dist-tag instead of `latest`.
 
+## [1.0.62] — 2026-12-13
+
+### Added
+
+- `setup` wizard for Claude Code, Codex, Cursor, and Antigravity with explicit/unattended selection, project-scoped skills/rules, optional MCP definitions, saved next steps, and read-only JSON checks (#136).
+- Local sign-in status and platform prerequisite checks that keep model access, MCP authentication, device visibility, and runtime verification separate.
+
+### Changed
+
+- Recommended README onboarding now uses the guided setup command; the classic installer remains compatible.
+- Shared managed installation planning preserves user instructions, edited guides, custom server settings, and user-owned Codex project TOML.
+
 ## [1.0.61] — 2026-12-12
 
 ### Changed
