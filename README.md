@@ -28,27 +28,33 @@ The feature was built and checked on a Pixel 9 Pro Android emulator with Firebas
 
 ## Set up your coding tool
 
-You need **Node.js 18+**, a supported AI coding tool, and your app project. Open a terminal in your app's folder and run the command for your tool:
+You need **Node.js 18+**, your AI coding tool, and an app project. Open a terminal in the app folder and run:
 
-| Coding tool | Install command | Start in the tool's chat |
+```bash
+npx mobile-ai-agents setup
+```
+
+Choose your coding tool and optional **GitHub, Jira, Figma, or Mobile MCP** connections. Setup installs project instructions, preserves your existing instructions, and reports sign-in, local build prerequisites, and device visibility. Follow the printed next steps to start your first feature.
+
+For an explicit tool choice:
+
+| Coding tool | Setup command | Start in the tool's chat |
 |---|---|---|
-| Claude Code | `npx mobile-ai-agents install` | `/mobile-harness` |
-| Codex | `npx mobile-ai-agents install --tool codex` | “Use Mobile Harness for this project.” |
-| Cursor | `npx mobile-ai-agents install --tool cursor` | “Use Mobile Harness for this project.” |
-| Google Antigravity | `npx mobile-ai-agents install --tool antigravity` | `/mobile-harness` |
-
-Add `--mobile-mcp` to install and configure device tools together. Restart your coding tool afterward and approve the server when prompted. [First-feature checklist](docs/first-feature.md).
-
-Also available for [GitHub Copilot and Windsurf](docs/installation.md).
+| Claude Code | `npx mobile-ai-agents setup --client claude` | `/mobile-harness` |
+| Codex | `npx mobile-ai-agents setup --client codex` | “Use Mobile Harness for this project.” |
+| Cursor | `npx mobile-ai-agents setup --client cursor` | “Use Mobile Harness for this project.” |
+| Google Antigravity | `npx mobile-ai-agents setup --client antigravity` | `/mobile-harness` |
 
 For example, in a Flutter project using Cursor:
 
 ```bash
 cd ~/Code/my-flutter-app
-npx mobile-ai-agents install --tool cursor
+npx mobile-ai-agents setup --client cursor --connect mobile-mcp,figma
 ```
 
-Open that same folder in Cursor and send the request below. Installation adds instructions for your coding tool; it does not install Android Studio, Xcode, or your app's dependencies. [Full installation guide](docs/installation.md).
+Restart your coding tool, authenticate selected services, and verify their access from the app project. Setup prepares configuration; it does not install SDKs or build your app. [Setup guide](docs/setup.md) · [First-feature checklist](docs/first-feature.md).
+
+The [classic installer](docs/installation.md) remains available, including GitHub Copilot and Windsurf.
 
 ## Make your first request
 
@@ -72,7 +78,7 @@ For a new app, replace the feature request with your app idea and target platfor
 
 ## Use your mobile platform
 
-The workflow adapts to the project you open. Keep the default install for all platforms, including shared workflows.
+The workflow adapts to the project you open. Setup detects the app platform and includes shared workflows. Use `--platform` to override the selection.
 
 | App platform | Build and device setup | Example request after setup |
 |---|---|---|

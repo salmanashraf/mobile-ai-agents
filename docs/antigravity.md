@@ -3,10 +3,10 @@
 Run this from your app project with Node.js 18+ installed:
 
 ```bash
-npx mobile-ai-agents install --tool antigravity --mobile-mcp
+npx mobile-ai-agents setup --client antigravity --connect mobile-mcp
 ```
 
-Omit `--mobile-mcp` if you only want the engineering skills. Use `--platform android`, `ios`, `flutter`, `rn`, or `gaming` to narrow the platform entrypoints; shared workflows remain available.
+Omit `--connect mobile-mcp` if you only want the engineering skills. The classic `install --tool antigravity --mobile-mcp` command also remains available. Use `--platform android`, `ios`, `flutter`, `rn`, or `gaming` to narrow the platform entrypoints; shared workflows remain available.
 
 ## Sign in to Antigravity itself
 

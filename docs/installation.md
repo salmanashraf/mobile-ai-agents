@@ -1,5 +1,12 @@
 # Installation Guide
 
+## Recommended: guided project setup
+
+Run `npx mobile-ai-agents setup` from your app folder. Choose Claude Code, Codex, Cursor, or Antigravity and optional project connections. The guided installer preserves existing app instructions, checks local prerequisites, and prints the exact next steps. See [setup reference](setup.md) for flags, status meanings, project paths, and safe reruns.
+
+The classic `install` commands below remain supported. They use the historical destinations described in this guide and can replace their generated instruction files; use `setup` for the safer project-scoped path.
+
+
 This guide is for first-time users who want Mobile AI Agents installed in their AI coding tool without needing to understand the repo structure first.
 
 ---

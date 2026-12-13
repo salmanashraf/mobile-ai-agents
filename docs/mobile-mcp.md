@@ -33,7 +33,11 @@ It exposes tools for:
 
 ## Install
 
-### Automated setup
+### Guided setup
+
+Run `npx mobile-ai-agents setup` and select Mobile MCP, or use `npx mobile-ai-agents setup --client codex --connect mobile-mcp`. This path prepares project-scoped configuration for Claude Code, Codex, Cursor, and Antigravity. Codex project MCP settings are in `.codex/config.toml` and require a trusted project. Other servers and custom entries are preserved; existing or edited Codex project TOML receives a manual merge handoff. See [guided setup](setup.md).
+
+### Classic automated setup
 
 From an Android app project, run the environment doctor and configure your AI client:
 

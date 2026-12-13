@@ -202,6 +202,7 @@ function knownMcpConfigFiles(options = {}) {
     { client: 'claude', format: 'json', file: path.join(cwd, '.mcp.json') },
     { client: 'cursor', format: 'json', file: path.join(cwd, '.cursor', 'mcp.json') },
     { client: 'antigravity', format: 'json', file: path.join(cwd, '.agents', 'mcp_config.json') },
+    { client: 'codex', format: 'toml', file: path.join(cwd, '.codex', 'config.toml') },
     { client: 'windsurf', format: 'json', file: path.join(homedir, '.codeium', 'windsurf', 'mcp_config.json') },
     { client: 'codex', format: 'toml', file: path.join(homedir, '.codex', 'config.toml') },
   ];
@@ -321,6 +322,8 @@ async function cmdMcp(args) {
 
 module.exports = {
   PROJECT_CONFIG_PATH,
+  SERVER_COMMAND,
+  SERVER_ARGS,
   cmdMcp,
   defaultProjectConfig,
   initProjectConfig,

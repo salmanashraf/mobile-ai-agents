@@ -10,6 +10,7 @@ const { createCommandRouter } = require('./commands/router');
 const { parseOptions } = require('./lib/options');
 const { installAntigravity } = require('./lib/antigravity-install');
 const { setupMcpClient } = require('./commands/mcp');
+const { cmdSetup } = require('./commands/setup');
 
 const REPO = 'salmanashraf/mobile-ai-agents';
 const BRANCH = 'main';
@@ -862,6 +863,17 @@ function collectItems(platforms) {
   return { agentNames: [...agentNames], skillNames: [...skillNames] };
 }
 
+function setupEntries(platform) {
+  const platforms = platform === 'all' ? ['android', 'ios', 'flutter', 'rn', 'gaming', 'cross']
+    : platform === 'kmp' ? ['android', 'ios'] : [platform];
+  const { agentNames, skillNames } = collectItems(platforms);
+  const entries = new Map();
+  for (const name of agentNames) entries.set(name, [AGENTS[name].file]);
+  for (const name of skillNames) entries.set(name, [...(entries.get(name) || []), SKILLS[name].file]);
+  for (const name of ALL_WORKFLOWS) entries.set(workflowCommandName(name), [WORKFLOWS[name].file]);
+  return entries;
+}
+
 // ─── Install targets ─────────────────────────────────────────────────────────
 
 async function installForClaude(platforms) {
@@ -1435,7 +1447,8 @@ function cmdList() {
   console.log('');
   console.log(bold('  INSTALL'));
   console.log(dim('    npx mobile-ai-agents start                           # guided starter docs'));
-  console.log(dim('    npx mobile-ai-agents install                         # everything (claude)'));
+  console.log(dim('    npx mobile-ai-agents setup                           # guided project setup'));
+  console.log(dim('    npx mobile-ai-agents install                         # classic install (claude)'));
   console.log(dim('    npx mobile-ai-agents install --platform android      # android only'));
   console.log(dim('    npx mobile-ai-agents install --tool cursor           # cursor only'));
   console.log(dim('    npx mobile-ai-agents install --tool antigravity --mobile-mcp # Antigravity + device tools'));
@@ -1476,6 +1489,9 @@ function cmdHelp() {
   console.log(`    ${bold('mcp')} setup|config                  Configure Mobile MCP and Android device QA`);
   console.log(`    ${bold('list')}                            List all available agents, skills, and workflows`);
   console.log(`    ${bold('help')}                            Show this help`);
+  console.log('');
+  console.log('  Guided setup: npx mobile-ai-agents setup [--client codex] [--connect mobile-mcp,figma]');
+  console.log('  Use setup --help for read-only checks and JSON reporting.');
   console.log('');
   console.log('  Install options:');
   console.log('    --platform  android | ios | flutter | rn | gaming | cross | all  (default: all)');
@@ -1531,6 +1547,7 @@ function cmdHelp() {
 
 const routeCommand = createCommandRouter({
   start: cmdStart,
+  setup: args => cmdSetup(args, { packageRoot: PACKAGE_ROOT, entriesForPlatform: setupEntries }),
   install: cmdInstall,
   add: cmdAdd,
   memory: cmdMemory,

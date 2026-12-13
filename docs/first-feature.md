@@ -8,12 +8,12 @@ You need Node.js 18+, an installed coding tool, and the app's build dependencies
 
 | Tool | Terminal command | In the coding tool |
 |---|---|---|
-| Claude Code | `npx mobile-ai-agents install --tool claude --mobile-mcp` | Run `/mobile-harness` |
-| Codex | `npx mobile-ai-agents install --tool codex --mobile-mcp` | Say “Use Mobile Harness for this project.” |
-| Cursor | `npx mobile-ai-agents install --tool cursor --mobile-mcp` | Say “Use Mobile Harness for this project.” |
-| Antigravity | `npx mobile-ai-agents install --tool antigravity --mobile-mcp` | Run `/mobile-harness` |
+| Claude Code | `npx mobile-ai-agents setup --client claude --connect mobile-mcp` | Run `/mobile-harness` |
+| Codex | `npx mobile-ai-agents setup --client codex --connect mobile-mcp` | Say “Use Mobile Harness for this project.” |
+| Cursor | `npx mobile-ai-agents setup --client cursor --connect mobile-mcp` | Say “Use Mobile Harness for this project.” |
+| Antigravity | `npx mobile-ai-agents setup --client antigravity --connect mobile-mcp` | Run `/mobile-harness` |
 
-Restart the tool after installation. Omit `--mobile-mcp` when device testing is not needed. Review customized instruction files before installing: legacy tool installers can replace them. [Installation details](installation.md).
+Or run `npx mobile-ai-agents setup` and choose interactively. Restart the tool afterward. Omit `--connect mobile-mcp` when device testing is not needed. Setup preserves authored instructions and stops on conflicting managed files. [Setup details](setup.md).
 
 ### Sign in before starting
 

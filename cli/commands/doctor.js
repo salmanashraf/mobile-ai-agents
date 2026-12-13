@@ -7,10 +7,11 @@ const path = require('path');
 const { parseOptions } = require('../lib/options');
 const { inspectMcpConfiguration, loadProjectConfig } = require('./mcp');
 
-function executableOnPath(name, env, fsImpl) {
+function executableOnPath(name, env, fsImpl, hostPlatform = process.platform) {
+  const executable = hostPlatform === 'win32' ? `${name}.exe` : name;
   const entries = String(env.PATH || '').split(path.delimiter).filter(Boolean);
   for (const entry of entries) {
-    const candidate = path.join(entry, name);
+    const candidate = path.join(entry, executable);
     if (fsImpl.existsSync(candidate)) return candidate;
   }
   return null;
@@ -55,11 +56,14 @@ function collectAndroidDoctor(options = {}) {
   const fsImpl = options.fsImpl || fs;
   const runner = options.runner || defaultRunner;
   const checks = [];
+  const hostPlatform = options.hostPlatform || process.platform;
+  const binary = name => hostPlatform === 'win32' ? `${name}.exe` : name;
   const sdkCandidates = [
     env.ANDROID_HOME,
     env.ANDROID_SDK_ROOT,
     path.join(homedir, 'Library', 'Android', 'sdk'),
     path.join(homedir, 'Android', 'Sdk'),
+    env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, 'Android', 'Sdk'),
   ].filter(Boolean);
   const sdkRoot = sdkCandidates.find(candidate => fsImpl.existsSync(candidate));
 
@@ -72,8 +76,8 @@ function collectAndroidDoctor(options = {}) {
       action: 'Install Android Studio/SDK and set ANDROID_HOME or ANDROID_SDK_ROOT.',
     });
 
-  const adb = executableOnPath('adb', env, fsImpl) ||
-    (sdkRoot && fsImpl.existsSync(path.join(sdkRoot, 'platform-tools', 'adb')) ? path.join(sdkRoot, 'platform-tools', 'adb') : null);
+  const adb = executableOnPath('adb', env, fsImpl, hostPlatform) ||
+    (sdkRoot && fsImpl.existsSync(path.join(sdkRoot, 'platform-tools', binary('adb'))) ? path.join(sdkRoot, 'platform-tools', binary('adb')) : null);
   if (!adb) {
     checks.push({
       id: 'adb',
@@ -96,8 +100,8 @@ function collectAndroidDoctor(options = {}) {
         : { id: 'android-devices', status: 'WARN', summary: 'No ready Android device or emulator is connected.', details: devices, action: 'Start an emulator or connect and authorize a device.' });
   }
 
-  const emulator = executableOnPath('emulator', env, fsImpl) ||
-    (sdkRoot && fsImpl.existsSync(path.join(sdkRoot, 'emulator', 'emulator')) ? path.join(sdkRoot, 'emulator', 'emulator') : null);
+  const emulator = executableOnPath('emulator', env, fsImpl, hostPlatform) ||
+    (sdkRoot && fsImpl.existsSync(path.join(sdkRoot, 'emulator', binary('emulator'))) ? path.join(sdkRoot, 'emulator', binary('emulator')) : null);
   if (!emulator) {
     checks.push({
       id: 'android-emulator',
