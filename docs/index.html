@@ -1,764 +1,768 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mobile AI Agents — End-to-end AI engineering for mobile products</title>
-  <meta name="description" content="An end-to-end AI engineering system for planning, building, reviewing, device-testing, and releasing mobile products." />
-  <meta property="og:title" content="Mobile AI Agents — Build mobile products end to end" />
-  <meta property="og:description" content="Move from idea and specification to implementation, review, device QA, release, and iteration with one mobile engineering harness." />
-  <meta property="og:type" content="website" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg: #0d0d0d;
-      --surface: #161616;
-      --border: #282828;
-      --text: #f0f0f0;
-      --muted: #888;
-      --accent: #4f9cf9;
-      --accent-dim: #1a3a5c;
-      --green: #3ecf8e;
-      --yellow: #f5a623;
-      --red: #ff6b6b;
-      --purple: #c084fc;
-      --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--sans);
-      line-height: 1.6;
-      min-height: 100vh;
-    }
-
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-
-    /* ── Layout ── */
-    .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
-
-    /* ── Nav ── */
-    nav {
-      border-bottom: 1px solid var(--border);
-      padding: 16px 0;
-    }
-    nav .container {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .nav-brand { font-family: var(--mono); font-size: 14px; color: var(--text); font-weight: 600; }
-    .nav-links { display: flex; gap: 24px; font-size: 14px; color: var(--muted); }
-    .nav-links a { color: var(--muted); }
-    .nav-links a:hover { color: var(--text); text-decoration: none; }
-
-    /* ── Hero ── */
-    .hero {
-      padding: 96px 0 72px;
-      text-align: center;
-    }
-    .hero-badge {
-      display: inline-block;
-      background: var(--accent-dim);
-      color: var(--accent);
-      font-family: var(--mono);
-      font-size: 12px;
-      padding: 4px 12px;
-      border-radius: 20px;
-      margin-bottom: 24px;
-      border: 1px solid var(--accent-dim);
-    }
-    .hero h1 {
-      font-size: clamp(32px, 6vw, 56px);
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -1px;
-      margin-bottom: 20px;
-    }
-    .hero h1 span { color: var(--accent); }
-    .hero p {
-      font-size: 18px;
-      color: var(--muted);
-      max-width: 540px;
-      margin: 0 auto 40px;
-    }
-    .hero-install {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 20px;
-      font-family: var(--mono);
-      font-size: 15px;
-      margin-bottom: 16px;
-    }
-    .prompt { color: var(--green); user-select: none; }
-    .cmd { color: var(--text); }
-    .copy-btn {
-      background: none;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 12px;
-      cursor: pointer;
-      transition: all .15s;
-    }
-    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .hero-sub { font-size: 13px; color: var(--muted); }
-    .hero-sub a { color: var(--muted); text-decoration: underline; }
-
-    /* ── Demo ── */
-    .demo-wrap {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 64px;
-    }
-    .demo-wrap video {
-      display: block;
-      width: 100%;
-      border-radius: 10px;
-      background: #08111f;
-    }
-    .demo-caption {
-      display: flex;
-      justify-content: space-between;
-      gap: 24px;
-      padding: 16px 4px 2px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-    .demo-caption strong { color: var(--text); }
-    @media (max-width: 640px) { .demo-caption { flex-direction: column; gap: 6px; } }
-
-    /* ── Stats ── */
-    .stats {
-      display: flex;
-      justify-content: center;
-      gap: 48px;
-      padding: 32px 0 64px;
-      flex-wrap: wrap;
-    }
-    .stat { text-align: center; }
-    .stat-num { font-size: 36px; font-weight: 800; color: var(--accent); font-family: var(--mono); }
-    .stat-label { font-size: 13px; color: var(--muted); margin-top: 2px; }
-
-    /* ── Section ── */
-    section { padding: 64px 0; border-top: 1px solid var(--border); }
-    .section-label {
-      font-family: var(--mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      color: var(--accent);
-      margin-bottom: 12px;
-    }
-    h2 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
-    .section-sub { color: var(--muted); font-size: 15px; margin-bottom: 40px; }
-
-    /* ── Agent grid ── */
-    .agent-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 16px;
-    }
-    .agent-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      transition: border-color .15s;
-    }
-    .agent-card:hover { border-color: var(--accent); }
-    .agent-name {
-      font-family: var(--mono);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .platform-tag {
-      font-size: 10px;
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: .5px;
-    }
-    .tag-android { background: #1a3d2b; color: #3ecf8e; }
-    .tag-ios     { background: #2a2040; color: #c084fc; }
-    .tag-flutter { background: #1a2d4a; color: #4f9cf9; }
-    .tag-rn      { background: #3a2020; color: #ff6b6b; }
-    .tag-gaming  { background: #3a3020; color: #f5a623; }
-    .tag-cross   { background: #282828; color: #888; }
-    .agent-mission { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
-    .agent-quote { font-size: 12px; color: #555; margin-top: 8px; font-style: italic; }
-
-    /* ── Skills table ── */
-    .skills-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 32px;
-    }
-    @media (max-width: 640px) { .skills-grid { grid-template-columns: 1fr; } }
-    .skills-platform h3 {
-      font-size: 13px;
-      font-family: var(--mono);
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 12px;
-    }
-    .skill-row {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      padding: 6px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-    }
-    .skill-cmd { font-family: var(--mono); color: var(--accent); flex-shrink: 0; }
-    .skill-desc { color: var(--muted); }
-
-    /* ── Workflows ── */
-    .workflow-list { display: flex; flex-direction: column; gap: 12px; }
-    .workflow-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px 20px;
-    }
-    .workflow-name {
-      font-family: var(--mono);
-      font-size: 13px;
-      color: var(--text);
-      font-weight: 600;
-      flex-shrink: 0;
-      width: 160px;
-    }
-    .workflow-desc { font-size: 13px; color: var(--muted); }
-
-    /* ── Karpathy ── */
-    .rules-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 640px) { .rules-grid { grid-template-columns: 1fr; } }
-    .rule-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
-    }
-    .rule-num {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-    .rule-title { font-weight: 700; font-size: 15px; margin-bottom: 8px; }
-    .rule-body { font-size: 13px; color: var(--muted); line-height: 1.6; }
-
-    /* ── Install section ── */
-    .install-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
-    .tab-btn {
-      background: none;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 6px;
-      padding: 6px 14px;
-      font-size: 13px;
-      cursor: pointer;
-      font-family: var(--sans);
-      transition: all .15s;
-    }
-    .tab-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
-    .code-block {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 20px 24px;
-      font-family: var(--mono);
-      font-size: 13px;
-      line-height: 1.8;
-      overflow-x: auto;
-    }
-    .code-block .comment { color: #555; }
-    .code-block .cmd2 { color: var(--text); }
-    .code-block .flag { color: var(--yellow); }
-    .code-block .val { color: var(--green); }
-
-    /* ── Footer ── */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 40px 0;
-      text-align: center;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    footer a { color: var(--muted); }
-
-    /* ── Responsive ── */
-    @media (max-width: 640px) {
-      .stats { gap: 24px; }
-      .hero { padding: 64px 0 48px; }
-      .workflow-item { flex-direction: column; gap: 4px; }
-      .workflow-name { width: auto; }
-    }
-  </style>
-</head>
-<body>
-
-<!-- Nav -->
-<nav>
-  <div class="container">
-    <span class="nav-brand">mobile-ai-agents</span>
-    <div class="nav-links">
-      <a href="#loops">Loops</a>
-      <a href="#demo">Demo</a>
-      <a href="#agents">Agents</a>
-      <a href="#skills">Skills</a>
-      <a href="#workflows">Workflows</a>
-      <a href="https://github.com/salmanashraf/mobile-ai-agents">GitHub</a>
-    </div>
-  </div>
-</nav>
-
-<!-- Hero -->
-<div class="hero">
-  <div class="container">
-    <div class="hero-badge">v1.0 — Open Source</div>
-    <h1>Build mobile products<br><span>end to end with AI</span>.</h1>
-    <p>From idea and specification to implementation, review, device QA, release, and iteration. Android · iOS · Flutter · React Native · Kotlin Multiplatform · Unity · Unreal.</p>
-
-    <div class="hero-install">
-      <span class="prompt">$</span>
-      <span class="cmd" id="install-cmd">npx mobile-ai-agents setup</span>
-      <button class="copy-btn" onclick="copyInstall()">copy</button>
-    </div>
-    <br>
-    <span class="hero-sub">
-      <a href="setup.md">Setup guide</a> &nbsp;·&nbsp; Start with <code>/mobile-harness</code>
-      &nbsp;·&nbsp; <a href="mobile-harness-enterprise.md">Enterprise Harness</a>
-    </span>
-  </div>
-</div>
-
-<!-- Idea to product demo -->
-<div class="container" id="demo">
-  <div class="demo-wrap">
-    <video controls preload="metadata" playsinline poster="case-studies/assets/mobile-ai-agents-mobile-qa-proof.png">
-      <source src="https://github.com/salmanashraf/mobile-ai-agents/releases/download/v1.0.48/mobile-ai-agents-mobile-qa-demo.mp4" type="video/mp4" />
-      <a href="https://github.com/salmanashraf/mobile-ai-agents/releases/download/v1.0.48/mobile-ai-agents-mobile-qa-demo.mp4">Watch the idea-to-product demo</a>
-    </video>
-    <div class="demo-caption">
-      <strong>From idea to a verified mobile product.</strong>
-      <span>Plan · Build · Review · Device QA · Evidence · Release</span>
-    </div>
-  </div>
-</div>
-
-<!-- Stats -->
-<div class="container">
-  <div class="stats">
-    <div class="stat"><div class="stat-num">19</div><div class="stat-label">Agents</div></div>
-    <div class="stat"><div class="stat-num">59</div><div class="stat-label">Skills</div></div>
-    <div class="stat"><div class="stat-num">17</div><div class="stat-label">Workflows</div></div>
-    <div class="stat"><div class="stat-num">7</div><div class="stat-label">Plugin Tracks</div></div>
-  </div>
-</div>
-
-<!-- Core Loops -->
-<section id="loops">
-  <div class="container">
-    <div class="section-label">Loop Engineering</div>
-    <h2>One system for the full product loop.</h2>
-    <p class="section-sub">Discover → Spec → Tasks → Implement → Review → Verify → Release → Learn. Use the complete Mobile Harness or call a platform specialist for focused work.</p>
-
-    <div class="agent-grid">
-      <div class="agent-card">
-        <div class="agent-name">PLANNING <span class="platform-tag tag-cross">Core</span></div>
-        <div class="agent-mission">Idea discovery, PRD, roadmap, task breakdown, and MVP scope.</div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mobile AI Agents — AI agent harness for app engineering</title>
+    <meta
+      name="description"
+      content="Plan, build, review, and verify mobile features in Claude Code, Codex, Cursor, or Google Antigravity. Open-source skills and workflows for app engineering."
+    />
+    <link
+      rel="canonical"
+      href="https://salmanashraf.github.io/mobile-ai-agents/"
+    />
+    <meta
+      property="og:title"
+      content="Mobile AI Agents — App engineering, made easier."
+    />
+    <meta
+      property="og:description"
+      content="See a real feature built with Mobile Harness. Set up your coding tool and take your app from a scoped plan to verification evidence."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://salmanashraf.github.io/mobile-ai-agents/"
+    />
+    <meta
+      property="og:image"
+      content="https://salmanashraf.github.io/mobile-ai-agents/assets/feature-build/alive-history.jpg"
+    />
+    <meta
+      property="og:image:alt"
+      content="Alive History filters demonstrated on an Android emulator alongside the Mobile Harness CLI session"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: oklch(16% 0.012 250);
+        --surface: oklch(21% 0.014 250);
+        --line: oklch(34% 0.015 250);
+        --text: oklch(95% 0.008 250);
+        --muted: oklch(76% 0.014 250);
+        --accent: oklch(84% 0.13 160);
+        font:
+          17px/1.65 system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 0.24em;
+      }
+      a:hover {
+        color: var(--accent);
+      }
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 5px;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.88em;
+      }
+      p {
+        max-width: 66ch;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.12;
+        letter-spacing: -0.035em;
+      }
+      h1 {
+        font-size: clamp(2.8rem, 6vw, 5.3rem);
+        max-width: 14ch;
+        margin: 24px 0;
+      }
+      h2 {
+        font-size: clamp(1.9rem, 4vw, 2.7rem);
+        margin: 0 0 24px;
+      }
+      h3 {
+        font-size: 1.2rem;
+        margin: 0 0 12px;
+      }
+      .wrap {
+        max-width: 1120px;
+        margin: auto;
+        padding: 0 28px;
+      }
+      .skip {
+        position: absolute;
+        top: -100px;
+        left: 16px;
+        background: var(--accent);
+        color: var(--bg);
+        padding: 12px;
+        z-index: 2;
+      }
+      .skip:focus {
+        top: 10px;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 24px;
+        padding-block: 24px;
+      }
+      .brand {
+        font-weight: 750;
+        text-decoration: none;
+        letter-spacing: -0.03em;
+      }
+      nav {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        font-size: 0.88rem;
+      }
+      nav a {
+        text-decoration: none;
+      }
+      .eyebrow {
+        font:
+          600 0.8rem/1.4 ui-monospace,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--accent);
+      }
+      .hero {
+        padding-top: 86px;
+        padding-bottom: 48px;
+      }
+      .lead {
+        font-size: 1.25rem;
+        color: var(--muted);
+        max-width: 57ch;
+      }
+      .platforms {
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+      .command {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        padding: 16px 18px;
+        max-width: 680px;
+        border-radius: 8px;
+        margin: 24px 0 8px;
+      }
+      .command code {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .copy {
+        flex: none;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--text);
+        border-radius: 5px;
+        padding: 7px 12px;
+      }
+      .copy:hover {
+        border-color: var(--accent);
+      }
+      .hint,
+      .caption {
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+      .hint {
+        margin-top: 8px;
+      }
+      section {
+        padding-block: 64px;
+        border-bottom: 1px solid var(--line);
+        scroll-margin-top: 24px;
+      }
+      .demo {
+        padding-top: 24px;
+      }
+      .section-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .section-top a {
+        font-size: 0.9rem;
+      }
+      figure {
+        margin: 0;
+      }
+      video {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16/9;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        display: block;
+      }
+      figcaption {
+        margin: 18px 0;
+      }
+      .caption p {
+        margin: 8px 0;
+      }
+      .caption strong {
+        color: var(--text);
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 36px;
+        list-style: none;
+        padding: 0;
+        counter-reset: step;
+        margin: 32px 0;
+      }
+      .steps li {
+        counter-increment: step;
+      }
+      .steps li:before {
+        content: "0" counter(step);
+        display: block;
+        font:
+          500 0.85rem ui-monospace,
+          monospace;
+        color: var(--accent);
+        margin-bottom: 16px;
+      }
+      .steps p {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .tool-picker {
+        border: 0;
+        margin: 36px 0 0;
+        padding: 0;
+      }
+      .tool-picker legend {
+        font-weight: 650;
+        margin-bottom: 14px;
+      }
+      .choices {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 24px;
+      }
+      .choices label {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        cursor: pointer;
+      }
+      .choices input {
+        accent-color: var(--accent);
+        width: 18px;
+        height: 18px;
+      }
+      .tool-help {
+        padding-top: 10px;
+      }
+      .prompt {
+        background: var(--surface);
+        border-left: 3px solid var(--accent);
+        padding: 24px;
+        max-width: 760px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font:
+          0.92rem/1.7 ui-monospace,
+          monospace;
+      }
+      .flow {
+        display: flex;
+        flex-wrap: wrap;
+        list-style: none;
+        padding: 0;
+        gap: 12px 0;
+        margin: 30px 0;
+        font-weight: 650;
+      }
+      .flow li:not(:last-child):after {
+        content: "→";
+        color: var(--accent);
+        margin: 0 15px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 32px 48px;
+        margin-top: 32px;
+      }
+      .grid article {
+        border-top: 1px solid var(--line);
+        padding-top: 24px;
+      }
+      .grid p {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin: 0 0 12px;
+      }
+      .docs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px 28px;
+      }
+      footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding-block: 30px !important;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      @media (max-width: 700px) {
+        .wrap {
+          padding-inline: 20px;
+        }
+        .header {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 12px;
+        }
+        nav {
+          gap: 18px;
+        }
+        .hero {
+          padding-top: 48px;
+        }
+        .steps,
+        .grid {
+          grid-template-columns: 1fr;
+          gap: 28px;
+        }
+        section {
+          padding-block: 44px;
+        }
+        .section-top {
+          display: block;
+        }
+        .section-top a {
+          display: inline-block;
+          margin-bottom: 18px;
+        }
+        .command {
+          padding: 14px;
+          gap: 10px;
+        }
+        .copy {
+          padding: 6px 10px;
+        }
+        .lead {
+          font-size: 1.1rem;
+        }
+        footer {
+          flex-direction: column;
+        }
+        .flow {
+          font-size: 0.95rem;
+        }
+        .flow li:not(:last-child):after {
+          margin: 0 9px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap header">
+        <a class="brand" href="#main">Mobile AI Agents</a>
+        <nav aria-label="Main">
+          <a href="#demo">Demo</a><a href="#start">Get started</a
+          ><a href="#workflow">Workflow</a><a href="#guides">Docs</a
+          ><a href="https://github.com/salmanashraf/mobile-ai-agents"
+            >GitHub ↗</a
+          >
+        </nav>
       </div>
-      <div class="agent-card">
-        <div class="agent-name">ARCHITECTURE <span class="platform-tag tag-cross">Core</span></div>
-        <div class="agent-mission">System design, module boundaries, model separation, clean code, and maintainability gates.</div>
+    </header>
+    <main id="main" class="wrap">
+      <div class="hero">
+        <span class="eyebrow">Open-source AI agent harness</span>
+        <h1>App engineering,<br />made easier.</h1>
+        <p class="lead">
+          Bring an idea, a design, or an existing app. Use Mobile Harness in
+          your coding tool to plan the work, build a feature, and verify the
+          result.
+        </p>
+        <div class="command">
+          <code id="setup-command">npx mobile-ai-agents setup</code
+          ><button
+            class="copy"
+            data-copy="setup-command"
+            aria-label="Copy setup command"
+            hidden
+          >
+            Copy
+          </button>
+        </div>
+        <p class="hint">
+          Run in your app folder · Node.js 18+ ·
+          <a href="#start">Choose your coding tool ↓</a>
+        </p>
+        <p class="platforms">
+          Android · iOS · Flutter · React Native · Kotlin Multiplatform
+        </p>
       </div>
-      <div class="agent-card">
-        <div class="agent-name">DEVELOPMENT <span class="platform-tag tag-cross">Core</span></div>
-        <div class="agent-mission">Feature implementation, UI build, refactor, code review, and one-task-at-a-time delivery.</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">PERFORMANCE <span class="platform-tag tag-android">Built In</span></div>
-        <div class="agent-mission">Startup, ANR, memory leaks, frame drops, battery, network, app size, and regression checks.</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">SECURITY <span class="platform-tag tag-rn">Built In</span></div>
-        <div class="agent-mission">OWASP, secrets, auth, storage, deep links, WebViews, permissions, logs, and release hardening.</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">TESTING <span class="platform-tag tag-cross">Core</span></div>
-        <div class="agent-mission">Unit tests, UI tests, accessibility, PRD verification, screenshots, and device QA proof.</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">RELEASE <span class="platform-tag tag-gaming">Core</span></div>
-        <div class="agent-mission">CI/CD, signing, store checklist, release notes, staged rollout, and launch readiness.</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">GROWTH <span class="platform-tag tag-ios">Core</span></div>
-        <div class="agent-mission">ASO, store listing, screenshot captions, monetization, and conversion-focused launch copy.</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">MAINTENANCE <span class="platform-tag tag-flutter">Core</span></div>
-        <div class="agent-mission">Crash triage, context memory, issue-to-agent planning, monitoring, and regression prevention.</div>
-      </div>
-    </div>
-
-    <p class="section-sub" style="margin-top:32px;margin-bottom:0;">Platform plugins: Android · iOS · Flutter · React Native · Kotlin Multiplatform · Unity · Unreal. <a href="core-loops.md">Read the core loops guide →</a></p>
-  </div>
-</section>
-
-<!-- Agents -->
-<section id="agents">
-  <div class="container">
-    <div class="section-label">Agents</div>
-    <h2>Specialists who never sleep.</h2>
-    <p class="section-sub">Each agent has a name, a personality, and a single clear mission. Drop any agent into Claude Code, Cursor, or Windsurf and it works immediately.</p>
-
-    <div class="agent-grid">
-      <div class="agent-card">
-        <div class="agent-name">AXIOM <span class="platform-tag tag-android">Android</span></div>
-        <div class="agent-mission">Reviews Kotlin/Compose for Clean Architecture violations, coroutine leaks, and anti-patterns.</div>
-        <div class="agent-quote">"Zero tolerance for GlobalScope. Has survived 3 Jetpack migrations."</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">NAVIGATOR <span class="platform-tag tag-android">Android</span></div>
-        <div class="agent-mission">Generates and reviews type-safe Compose navigation, nested graphs, deep links, and bottom navigation.</div>
-        <div class="agent-quote">"Every destination has a type and every pop has a reason."</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">RETAINER <span class="platform-tag tag-android">Android</span></div>
-        <div class="agent-mission">Analyzes LeakCanary traces and heap-retention reports into exact owners, lifecycle fixes, and verification steps.</div>
-        <div class="agent-quote">"Follows every strong reference until the guilty owner confesses."</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">FREEZE <span class="platform-tag tag-android">Android</span></div>
-        <div class="agent-mission">Investigates ANR traces, Play Console clusters, and thread dumps into root causes and production fixes.</div>
-        <div class="agent-quote">"Every freeze has a blocking chain."</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">SWIFT <span class="platform-tag tag-ios">iOS</span></div>
-        <div class="agent-mission">Reviews Swift/SwiftUI for retain cycles, force unwraps, MainActor misuse, and async/await correctness.</div>
-        <div class="agent-quote">"Will shame your retain cycles in iambic pentameter if necessary."</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">DART <span class="platform-tag tag-flutter">Flutter</span></div>
-        <div class="agent-mission">Reviews Flutter for widget rebuild inefficiency, missing const, and state management misuse.</div>
-        <div class="agent-quote">"Counts rebuilds like a miser counts coins."</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">BRIDGE <span class="platform-tag tag-rn">React Native</span></div>
-        <div class="agent-mission">Finds bridge call bottlenecks, re-renders, and New Architecture migration paths.</div>
-        <div class="agent-quote">"Tracks every bridge crossing like a border guard."</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">FORGE <span class="platform-tag tag-gaming">Unity</span></div>
-        <div class="agent-mission">Reviews C# for GC pressure, Update() loop abuse, and draw call inefficiency.</div>
-        <div class="agent-quote">"Frame budget is sacred."</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">UNREAL <span class="platform-tag tag-gaming">Unreal</span></div>
-        <div class="agent-mission">Blueprint optimization, C++ migration, Tick() abuse, and GC safety.</div>
-        <div class="agent-quote">"Will rewrite your Blueprint in C++ while explaining exactly why."</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">CRASHER <span class="platform-tag tag-cross">All Platforms</span></div>
-        <div class="agent-mission">Parses any mobile crash log → root cause → concrete fix → regression test.</div>
-        <div class="agent-quote">"Has a wall covered in stacktraces and string."</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">SENTINEL <span class="platform-tag tag-cross">All Platforms</span></div>
-        <div class="agent-mission">OWASP Mobile Top 10 security audit with concrete exploitation paths, not theoretical risks.</div>
-        <div class="agent-quote">"Assumes every input is malicious until proven otherwise."</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">LAUNCHPAD <span class="platform-tag tag-cross">All Platforms</span></div>
-        <div class="agent-mission">Play Store + App Store ASO-optimized listing copy, keyword strategy, screenshot brief.</div>
-        <div class="agent-quote">"Knows every keyword algorithm."</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">PIPELINE <span class="platform-tag tag-cross">All Platforms</span></div>
-        <div class="agent-mission">Generates complete GitHub Actions / Bitrise / Fastlane configs from project context.</div>
-        <div class="agent-quote">"If it's done manually twice, it's a pipeline waiting to exist."</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">PERF <span class="platform-tag tag-cross">All Platforms</span></div>
-        <div class="agent-mission">Profiles slow screens, identifies frame budget bottlenecks, produces concrete optimization plans.</div>
-        <div class="agent-quote">"Carries a stopwatch everywhere."</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">SCRIBE <span class="platform-tag tag-cross">All Platforms</span></div>
-        <div class="agent-mission">Converts git commit logs into polished, user-facing release notes for stores and stakeholders.</div>
-        <div class="agent-quote">"Translates git commits into things humans actually understand."</div>
-      </div>
-      <div class="agent-card">
-        <div class="agent-name">FIGMA <span class="platform-tag tag-cross">All Platforms</span></div>
-        <div class="agent-mission">Translates Figma specs into production-ready Compose, SwiftUI, Flutter, or React Native code.</div>
-        <div class="agent-quote">"Pixel-perfect or it didn't happen."</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Skills -->
-<section id="skills">
-  <div class="container">
-    <div class="section-label">Skills</div>
-    <h2>36 composable prompt modules.</h2>
-    <p class="section-sub">Use inline in a session, or compose into agents. Each has a slash command.</p>
-
-    <div class="skills-grid">
-      <div class="skills-platform">
-        <h3>Android</h3>
-        <div class="skill-row"><span class="skill-cmd">/anr-investigation</span><span class="skill-desc">Evidence-first ANR root cause analysis</span></div>
-        <div class="skill-row"><span class="skill-cmd">/android-tdd</span><span class="skill-desc">JUnit5 + Compose TDD loop</span></div>
-        <div class="skill-row"><span class="skill-cmd">/compose-review</span><span class="skill-desc">Recomposition audit</span></div>
-        <div class="skill-row"><span class="skill-cmd">/compose-migration</span><span class="skill-desc">XML → Jetpack Compose</span></div>
-        <div class="skill-row"><span class="skill-cmd">/kotlin-modernize</span><span class="skill-desc">Legacy Kotlin → modern idioms</span></div>
-        <div class="skill-row"><span class="skill-cmd">/memory-leak-investigation</span><span class="skill-desc">LeakCanary reference-path analysis</span></div>
-        <div class="skill-row"><span class="skill-cmd">/proguard-rules</span><span class="skill-desc">R8 rules from your deps</span></div>
-      </div>
-      <div class="skills-platform">
-        <h3>iOS</h3>
-        <div class="skill-row"><span class="skill-cmd">/ios-tdd</span><span class="skill-desc">XCTest TDD loop</span></div>
-        <div class="skill-row"><span class="skill-cmd">/swiftui-review</span><span class="skill-desc">View lifecycle + memory audit</span></div>
-        <div class="skill-row"><span class="skill-cmd">/swift-concurrency</span><span class="skill-desc">Callbacks → async/await</span></div>
-        <div class="skill-row"><span class="skill-cmd">/xcode-warnings</span><span class="skill-desc">Warnings in plain English</span></div>
-      </div>
-      <div class="skills-platform">
-        <h3>Flutter</h3>
-        <div class="skill-row"><span class="skill-cmd">/flutter-tdd</span><span class="skill-desc">Widget + Bloc TDD loop</span></div>
-        <div class="skill-row"><span class="skill-cmd">/flutter-review</span><span class="skill-desc">Widget tree + state audit</span></div>
-        <div class="skill-row"><span class="skill-cmd">/widget-extract</span><span class="skill-desc">Extract oversized build()</span></div>
-        <div class="skill-row"><span class="skill-cmd">/dart-modernize</span><span class="skill-desc">Dart 2 → Dart 3.x patterns</span></div>
-      </div>
-      <div class="skills-platform">
-        <h3>React Native</h3>
-        <div class="skill-row"><span class="skill-cmd">/rn-tdd</span><span class="skill-desc">Jest + RNTL loop</span></div>
-        <div class="skill-row"><span class="skill-cmd">/rn-review</span><span class="skill-desc">Bridge + re-render audit</span></div>
-        <div class="skill-row"><span class="skill-cmd">/new-arch-migrate</span><span class="skill-desc">TurboModules + Fabric</span></div>
-        <div class="skill-row"><span class="skill-cmd">/expo-optimize</span><span class="skill-desc">OTA + bundle size</span></div>
-      </div>
-      <div class="skills-platform">
-        <h3>Gaming</h3>
-        <div class="skill-row"><span class="skill-cmd">/unity-tdd</span><span class="skill-desc">NUnit + Unity Test Runner</span></div>
-        <div class="skill-row"><span class="skill-cmd">/shader-gen</span><span class="skill-desc">English → HLSL shader</span></div>
-        <div class="skill-row"><span class="skill-cmd">/game-perf</span><span class="skill-desc">Frame budget audit</span></div>
-        <div class="skill-row"><span class="skill-cmd">/blueprint-to-cpp</span><span class="skill-desc">Blueprint → C++</span></div>
-      </div>
-      <div class="skills-platform">
-        <h3>Cross-Platform</h3>
-        <div class="skill-row"><span class="skill-cmd">/grill-mobile</span><span class="skill-desc">20 questions before any code</span></div>
-        <div class="skill-row"><span class="skill-cmd">/mobile-app-design</span><span class="skill-desc">Mobile UI builder + reskin</span></div>
-        <div class="skill-row"><span class="skill-cmd">/crash-triage</span><span class="skill-desc">Stacktrace → root cause</span></div>
-        <div class="skill-row"><span class="skill-cmd">/perf-audit</span><span class="skill-desc">Slow screen profiling guide</span></div>
-        <div class="skill-row"><span class="skill-cmd">/store-listing</span><span class="skill-desc">ASO-optimized copy</span></div>
-        <div class="skill-row"><span class="skill-cmd">/feature-slice</span><span class="skill-desc">Epic → shippable tickets</span></div>
-        <div class="skill-row"><span class="skill-cmd">/release-prep</span><span class="skill-desc">Full release checklist</span></div>
-        <div class="skill-row"><span class="skill-cmd">/accessibility-audit</span><span class="skill-desc">WCAG 2.1 AA review</span></div>
-        <div class="skill-row"><span class="skill-cmd">/deeplink-debug</span><span class="skill-desc">Fix broken deep links</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Workflows -->
-<section id="workflows">
-  <div class="container">
-    <div class="section-label">Workflows</div>
-    <h2>16 end-to-end processes.</h2>
-    <p class="section-sub">The differentiator. No other mobile AI toolkit has these — full sequences that chain agents and skills from ticket to store.</p>
-
-    <div class="workflow-list">
-      <div class="workflow-item">
-        <div class="workflow-name">feature-ship</div>
-        <div class="workflow-desc">Ticket → /grill-mobile → /feature-slice → implement → review → tests → PR description</div>
-      </div>
-      <div class="workflow-item">
-        <div class="workflow-name">crash-to-fix</div>
-        <div class="workflow-desc">Crash alert → CRASHER → fix → regression test → deploy (OTA if available)</div>
-      </div>
-      <div class="workflow-item">
-        <div class="workflow-name">app-launch</div>
-        <div class="workflow-desc">Release build → SENTINEL → PERF → LAUNCHPAD → SCRIBE → /release-prep → store submission</div>
-      </div>
-      <div class="workflow-item">
-        <div class="workflow-name">new-screen</div>
-        <div class="workflow-desc">Figma spec → FIGMA → implement → /compose-review → PERF → shipped</div>
-      </div>
-      <div class="workflow-item">
-        <div class="workflow-name">ci-setup</div>
-        <div class="workflow-desc">PIPELINE generates GitHub Actions / Bitrise / Fastlane → secrets → running on first PR</div>
-      </div>
-      <div class="workflow-item">
-        <div class="workflow-name">release-cycle</div>
-        <div class="workflow-desc">Feature freeze → CRASHER → SENTINEL → SCRIBE → /release-prep → staged rollout</div>
-      </div>
-      <div class="workflow-item">
-        <div class="workflow-name">perf-sprint</div>
-        <div class="workflow-desc">Baseline → /perf-audit screen by screen → fix → re-measure → before/after documented</div>
-      </div>
-      <div class="workflow-item">
-        <div class="workflow-name">game-level</div>
-        <div class="workflow-desc">Design doc → FORGE/UNREAL → /shader-gen → /game-perf → /unity-tdd → playtest-ready</div>
-      </div>
-      <div class="workflow-item">
-        <div class="workflow-name">new-project-setup</div>
-        <div class="workflow-desc">/grill-mobile → architecture → CI from day one → SENTINEL baseline → test infrastructure</div>
-      </div>
-      <div class="workflow-item">
-        <div class="workflow-name">mobile-flight-recorder</div>
-        <div class="workflow-desc">End-of-session context → MOBILE_AGENCY_CONTEXT.md → bugs, device setup, decisions, and next action</div>
-      </div>
-      <div class="workflow-item">
-        <div class="workflow-name">issue-to-agent</div>
-        <div class="workflow-desc">GitHub issue → classify → route to agents/skills → implementation and verification plan</div>
-      </div>
-      <div class="workflow-item">
-        <div class="workflow-name">device-proof-report</div>
-        <div class="workflow-desc">Mobile MCP evidence → screenshots, assertions, bugs, and pass/fail proof</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Karpathy rules -->
-<section id="rules">
-  <div class="container">
-    <div class="section-label">mobile-karpathy.md</div>
-    <h2>4 rules that stop AI agents<br>shipping broken mobile apps.</h2>
-    <p class="section-sub">Add to your project's CLAUDE.md. Share independently. <a href="https://github.com/salmanashraf/mobile-ai-agents/blob/main/mobile-karpathy.md">Read the full file →</a></p>
-
-    <div class="rules-grid">
-      <div class="rule-card">
-        <div class="rule-num">Rule 1</div>
-        <div class="rule-title">Ask the API level before assuming</div>
-        <div class="rule-body">Never assume minimum SDK or OS version. Always ask minSdkVersion or iOS deployment target before writing any platform API call.</div>
-      </div>
-      <div class="rule-card">
-        <div class="rule-num">Rule 2</div>
-        <div class="rule-title">Check for existing platform components first</div>
-        <div class="rule-body">Before generating a custom component, check whether a native or framework equivalent exists. Building custom when standard exists is always wrong.</div>
-      </div>
-      <div class="rule-card">
-        <div class="rule-num">Rule 3</div>
-        <div class="rule-title">Never touch what wasn't asked</div>
-        <div class="rule-body">Mobile codebases are deeply interconnected. State the blast radius before touching anything. Change only the specific file or function asked about.</div>
-      </div>
-      <div class="rule-card">
-        <div class="rule-num">Rule 4</div>
-        <div class="rule-title">Performance is a feature, not an afterthought</div>
-        <div class="rule-body">Ask: "Will this run at 60fps on a mid-range device from 3 years ago?" Never generate synchronous main-thread work or unbounded lists.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Install -->
-<section id="install">
-  <div class="container">
-    <div class="section-label">Install</div>
-    <h2>One command. All platforms.</h2>
-    <p class="section-sub">Guided project setup for Claude Code, Codex, Cursor, and Antigravity.</p>
-
-    <div class="install-tabs">
-      <button class="tab-btn active" onclick="showTab('npx', this)">npx</button>
-      <button class="tab-btn" onclick="showTab('bash', this)">classic bash</button>
-      <button class="tab-btn" onclick="showTab('android', this)">android only</button>
-      <button class="tab-btn" onclick="showTab('cursor', this)">cursor</button>
-    </div>
-
-    <div class="code-block" id="tab-npx">
-      <span class="comment"># Run from your app folder and choose your coding tool</span><br>
-      <span class="cmd2">npx mobile-ai-agents setup</span><br><br>
-      <span class="comment"># Or choose a tool and optional connections explicitly</span><br>
-      <span class="cmd2">npx mobile-ai-agents setup</span> <span class="flag">--client</span> <span class="val">codex</span> <span class="flag">--connect</span> <span class="val">mobile-mcp,figma</span><br><br>
-      <span class="comment"># Read-only readiness check</span><br>
-      <span class="cmd2">npx mobile-ai-agents setup</span> <span class="flag">--client</span> <span class="val">antigravity</span> <span class="flag">--check</span><br><br>
-      <a href="setup.md">Read the guided setup reference →</a>
-    </div>
-    <div class="code-block" id="tab-bash" style="display:none">
-      <span class="comment"># Clone and install</span><br>
-      <span class="cmd2">git clone https://github.com/salmanashraf/mobile-ai-agents</span><br>
-      <span class="cmd2">cd mobile-ai-agents</span><br>
-      <span class="cmd2">./install.sh</span><br><br>
-      <span class="comment"># Platform-specific</span><br>
-      <span class="cmd2">./install.sh</span> <span class="flag">--platform</span> <span class="val">android</span><br>
-      <span class="cmd2">./install.sh</span> <span class="flag">--platform</span> <span class="val">ios</span>
-    </div>
-    <div class="code-block" id="tab-android" style="display:none">
-      <span class="comment"># Android engineering skills and shared workflows</span><br>
-      <span class="comment"># Choose your coding tool and prepare optional device testing</span><br>
-      <span class="cmd2">npx mobile-ai-agents setup</span> <span class="flag">--client</span> <span class="val">claude</span> <span class="flag">--platform</span> <span class="val">android</span> <span class="flag">--connect</span> <span class="val">mobile-mcp</span><br><br>
-      <span class="comment"># Or just one Android agent</span><br>
-      <span class="cmd2">npx mobile-ai-agents add agent axiom</span><br>
-      <span class="cmd2">npx mobile-ai-agents add agent anr-investigation</span><br>
-      <span class="cmd2">npx mobile-ai-agents add agent memory-leak-analyzer</span><br><br>
-      <span class="comment"># Prepare device QA in one command</span><br>
-      <span class="cmd2">npx mobile-ai-agents mobile-test</span><br><br>
-      <a href="android-device-setup.md">Read the Android Device QA Setup guide →</a>
-    </div>
-    <div class="code-block" id="tab-cursor" style="display:none">
-      <span class="comment"># Cursor project rules, with optional device and design tools</span><br>
-      <span class="cmd2">npx mobile-ai-agents setup</span> <span class="flag">--client</span> <span class="val">cursor</span> <span class="flag">--connect</span> <span class="val">mobile-mcp,figma</span><br><br>
-      <span class="comment"># Follow the printed sign-in and first-feature steps</span><br>
-      <a href="setup.md">Setup details and other coding tools →</a>
-    </div>
-  </div>
-</section>
-
-<!-- Footer -->
-<footer>
-  <div class="container">
-    <p>
-      <a href="https://github.com/salmanashraf/mobile-ai-agents">github.com/salmanashraf/mobile-ai-agents</a>
-      &nbsp;·&nbsp; MIT License
-      &nbsp;·&nbsp; Built for mobile engineers who ship.
-    </p>
-  </div>
-</footer>
-
-<script>
-  function copyInstall() {
-    navigator.clipboard.writeText(document.getElementById('install-cmd').textContent.trim()).then(() => {
-      const btn = document.querySelector('.copy-btn');
-      btn.textContent = 'copied!';
-      setTimeout(() => btn.textContent = 'copy', 2000);
-    });
-  }
-
-  function showTab(name, btn) {
-    document.querySelectorAll('[id^="tab-"]').forEach(el => el.style.display = 'none');
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('tab-' + name).style.display = 'block';
-    btn.classList.add('active');
-  }
-</script>
-
-</body>
+      <section id="demo" class="demo" aria-labelledby="demo-title">
+        <div class="section-top">
+          <h2 id="demo-title">One feature. A real app.</h2>
+          <a
+            href="https://github.com/salmanashraf/mobile-ai-agents/blob/main/docs/first-feature.md"
+            >Follow the first-feature guide ↗</a
+          >
+        </div>
+        <figure>
+          <video
+            controls
+            playsinline
+            preload="metadata"
+            poster="assets/feature-build/alive-history.jpg"
+            aria-label="Alive feature build: CLI plan, implementation, and Android History filters"
+            aria-describedby="demo-description"
+          >
+            <source
+              src="https://github.com/user-attachments/assets/9ce0c7a1-31ae-4285-897a-d0c6438e3baf"
+              type="video/mp4"
+            />
+            Your browser cannot play this video.
+            <a
+              href="https://github.com/user-attachments/assets/9ce0c7a1-31ae-4285-897a-d0c6438e3baf"
+              >Open the feature walkthrough</a
+            >.
+          </video>
+          <figcaption id="demo-description" class="caption">
+            <p>
+              <strong
+                >Alive: add All, Check-ins, and Alerts filters to an existing
+                KMP app.</strong
+              >
+              Watch the scoped request, plan approval, implementation results,
+              and Android UI, including the empty state.
+            </p>
+            <p>
+              68 seconds, silent. Actual CLI session replay with idle periods
+              omitted, then recorded app footage; the final overview uses a
+              device screenshot. Pixel 9 Pro Android emulator, Firebase test
+              services, synthetic accounts. Android build and app desktop tests
+              passed; iOS was not tested. The recording uses the earlier
+              installer; use guided setup below.
+            </p>
+            <p>
+              <a
+                href="https://github.com/user-attachments/assets/9ce0c7a1-31ae-4285-897a-d0c6438e3baf"
+                >Open video directly ↗</a
+              >
+              ·
+              <a
+                href="https://github.com/salmanashraf/mobile-ai-agents/wiki/Mobile-MCP-QA"
+                >Separate device QA walkthrough ↗</a
+              >
+            </p>
+          </figcaption>
+        </figure>
+      </section>
+      <section id="start" aria-labelledby="start-title">
+        <span class="eyebrow">From setup to your first request</span>
+        <h2 id="start-title">Start in the app you want to build.</h2>
+        <ol class="steps">
+          <li>
+            <h3>Set up your tool</h3>
+            <p>
+              Run setup in your app folder. Choose a coding tool and optional
+              GitHub, Jira, Figma, or Mobile MCP connections.
+            </p>
+          </li>
+          <li>
+            <h3>Describe one change</h3>
+            <p>
+              Open the same project in your coding tool. Provide a brief, design
+              link, or issue. Review the proposed scope before implementation.
+            </p>
+          </li>
+          <li>
+            <h3>Inspect the result</h3>
+            <p>
+              Follow the changes, tests, build, and available device checks.
+              Read what passed, what failed, and what remains unverified.
+            </p>
+          </li>
+        </ol>
+        <fieldset class="tool-picker">
+          <legend>Choose your coding tool</legend>
+          <div class="choices">
+            <label
+              ><input type="radio" name="client" value="claude" />Claude
+              Code</label
+            ><label
+              ><input type="radio" name="client" value="codex" />Codex</label
+            ><label
+              ><input type="radio" name="client" value="cursor" />Cursor</label
+            ><label
+              ><input type="radio" name="client" value="antigravity" />Google
+              Antigravity</label
+            >
+          </div>
+        </fieldset>
+        <div class="command">
+          <code id="tool-command">npx mobile-ai-agents setup</code
+          ><button
+            class="copy"
+            data-copy="tool-command"
+            aria-label="Copy tool setup command"
+            hidden
+          >
+            Copy
+          </button>
+        </div>
+        <p id="tool-help" class="tool-help" aria-live="polite">
+          Setup asks which tool to use. In Claude Code or Antigravity, start
+          with <code>/mobile-harness</code>. In Codex or Cursor, ask “Use Mobile
+          Harness for this project.”
+        </p>
+        <noscript
+          ><p>
+            For an explicit selection, append <code>--client claude</code>,
+            <code>--client codex</code>, <code>--client cursor</code>, or
+            <code>--client antigravity</code>.
+          </p></noscript
+        >
+        <p class="hint">
+          Restart your coding tool and authenticate selected services. Setup
+          prepares configuration; your platform SDKs and coding tool perform
+          builds and checks.
+          <a
+            href="https://github.com/salmanashraf/mobile-ai-agents/blob/main/docs/setup.md"
+            >Setup and prerequisites ↗</a
+          >
+        </p>
+        <h3>Your first feature request</h3>
+        <div class="prompt" id="feature-request">
+          Add All, Check-ins, and Alerts filters to this app’s History screen.
+          Keep the existing framework, architecture, and design system. Show a
+          helpful empty state when a filter has no results. Inspect the app and
+          propose a scoped plan first. After approval, implement it, add focused
+          tests, build it, and verify on my selected emulator. Report what
+          passed and what remains unverified. Save the context for the next
+          session.
+        </div>
+        <p>
+          <button class="copy" data-copy="feature-request" hidden>
+            Copy feature request
+          </button>
+        </p>
+        <p class="hint">
+          Building a new app? Describe the product and target platforms instead.
+          The workflow starts by clarifying requirements and the stack.
+        </p>
+      </section>
+      <section id="workflow" aria-labelledby="workflow-title">
+        <span class="eyebrow">Agent orchestration, with evidence</span>
+        <h2 id="workflow-title">A complete engineering flow.</h2>
+        <ol class="flow">
+          <li>Plan</li>
+          <li>Build</li>
+          <li>Review</li>
+          <li>Verify</li>
+          <li>Prepare delivery</li>
+          <li>Save context</li>
+        </ol>
+        <p>
+          Turn requirements into scoped tasks. Implement in your existing stack,
+          review code and security, compare the UI, and check behavior on
+          available devices. Finish with a report, release checks, and decisions
+          the next session can reuse.
+        </p>
+        <p class="hint">
+          The toolkit supplies agents, skills, and workflows. Your coding tool,
+          SDKs, and connected services execute them. A configured connection is
+          not proof of sign-in or a successful runtime check.
+        </p>
+        <a
+          href="https://github.com/salmanashraf/mobile-ai-agents/blob/main/docs/mobile-harness.md"
+          >Explore Mobile Harness ↗</a
+        >
+      </section>
+      <section aria-labelledby="use-title">
+        <h2 id="use-title">Start wherever your app is today.</h2>
+        <div class="grid">
+          <article>
+            <h3>Idea or design → feature</h3>
+            <p>
+              Clarify the brief, inspect a Figma design, choose the stack, and
+              build a scoped first version.
+            </p>
+            <a
+              href="https://github.com/salmanashraf/mobile-ai-agents/blob/main/docs/figma-mcp.md"
+              >Connect Figma ↗</a
+            >
+          </article>
+          <article>
+            <h3>Existing app → better behavior</h3>
+            <p>
+              Add a feature or fix a bug while preserving the project’s
+              architecture, with focused regression checks.
+            </p>
+            <a
+              href="https://github.com/salmanashraf/mobile-ai-agents/blob/main/docs/first-feature.md"
+              >Make your first change ↗</a
+            >
+          </article>
+          <article>
+            <h3>Website → mobile flow</h3>
+            <p>
+              Trace website API interactions, implement the flow in the mobile
+              stack, and verify mobile network and UI behavior.
+            </p>
+            <a
+              href="https://github.com/salmanashraf/mobile-ai-agents/blob/main/skills/cross-platform/web-network-to-mobile.md"
+              >Website API parity workflow ↗</a
+            >
+          </article>
+          <article>
+            <h3>Implementation → delivery evidence</h3>
+            <p>
+              Review code and security, check the UI on a device, and report
+              release blockers and unverified targets.
+            </p>
+            <a
+              href="https://github.com/salmanashraf/mobile-ai-agents/wiki/Mobile-MCP-QA"
+              >Device QA guide ↗</a
+            >
+          </article>
+        </div>
+      </section>
+      <section id="guides" aria-labelledby="guides-title">
+        <h2 id="guides-title">Go deeper when you need to.</h2>
+        <div class="docs">
+          <a
+            href="https://github.com/salmanashraf/mobile-ai-agents/blob/main/docs/setup.md"
+            >Guided setup</a
+          ><a
+            href="https://github.com/salmanashraf/mobile-ai-agents/blob/main/docs/installation.md"
+            >All installers</a
+          ><a
+            href="https://github.com/salmanashraf/mobile-ai-agents/blob/main/docs/core-loops.md"
+            >Engineering loops</a
+          ><a
+            href="https://github.com/salmanashraf/mobile-ai-agents/blob/main/docs/mobile-memory.md"
+            >Project memory</a
+          ><a href="https://github.com/salmanashraf/mobile-ai-agents/wiki"
+            >Wiki</a
+          ><a
+            href="https://github.com/salmanashraf/mobile-ai-agents/blob/main/CONTRIBUTING.md"
+            >Contribute</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span
+        >Mobile AI Agents · Open source ·
+        <a
+          href="https://github.com/salmanashraf/mobile-ai-agents/blob/main/LICENSE"
+          >MIT license</a
+        ></span
+      ><a href="https://github.com/salmanashraf/mobile-ai-agents"
+        >Explore the repository ↗</a
+      >
+    </footer>
+    <div
+      id="copy-status"
+      class="sr-only"
+      role="status"
+      aria-live="polite"
+    ></div>
+    <script>
+      const starts = {
+        claude:
+          "In Claude Code, run /mobile-harness, then describe your feature.",
+        codex:
+          "In Codex, ask “Use Mobile Harness for this project”, then describe your feature.",
+        cursor:
+          "In Cursor, ask “Use Mobile Harness for this project”, then describe your feature.",
+        antigravity:
+          "In a new Antigravity conversation, run /mobile-harness, then describe your feature.",
+      };
+      document.querySelectorAll('input[name="client"]').forEach((input) =>
+        input.addEventListener("change", () => {
+          document.getElementById("tool-command").textContent =
+            "npx mobile-ai-agents setup --client " + input.value;
+          document.getElementById("tool-help").textContent =
+            starts[input.value];
+        }),
+      );
+      document.querySelectorAll("[data-copy]").forEach((button) => {
+        button.hidden = false;
+        let timer;
+        button.addEventListener("click", async () => {
+          clearTimeout(timer);
+          const target = document.getElementById(button.dataset.copy);
+          const status = document.getElementById("copy-status");
+          try {
+            await navigator.clipboard.writeText(target.textContent);
+            status.textContent = "Copied to clipboard.";
+            const original = button.dataset.label || button.textContent;
+            button.dataset.label = original;
+            button.textContent = "Copied";
+            timer = setTimeout(() => (button.textContent = original), 2000);
+          } catch {
+            const range = document.createRange();
+            range.selectNodeContents(target);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            status.textContent =
+              "Clipboard unavailable. Command selected; use your device’s copy action.";
+          }
+        });
+      });
+    </script>
+  </body>
 </html>

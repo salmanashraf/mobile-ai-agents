@@ -19,6 +19,13 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 - Prerelease package versions now publish to the npm `prerelease` dist-tag instead of `latest`.
 
+## [1.0.63] — 2026-12-14
+
+### Changed
+
+- Rebuilt the documentation homepage around the existing Alive feature-build walkthrough, replacing the outdated QA-first demo and stale catalog counts.
+- Added four-tool setup guidance, copyable feature requests, a compact engineering flow, accessible navigation, and formatted documentation links. The README badges and feature video are unchanged.
+
 ## [1.0.62] — 2026-12-13
 
 ### Added
