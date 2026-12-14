@@ -19,6 +19,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 - Prerelease package versions now publish to the npm `prerelease` dist-tag instead of `latest`.
 
+## [1.0.65] — 2026-12-14
+
+### Added
+
+- Website footer links to Salman Ashraf’s personal website and Softrivo.
+
 ## [1.0.64] — 2026-12-14
 
 ### Fixed
