@@ -19,6 +19,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 - Prerelease package versions now publish to the npm `prerelease` dist-tag instead of `latest`.
 
+## [1.0.64] — 2026-12-14
+
+### Fixed
+
+- Preserve the first-feature request’s line breaks in the website and clipboard after HTML formatting.
+
 ## [1.0.63] — 2026-12-14
 
 ### Changed
