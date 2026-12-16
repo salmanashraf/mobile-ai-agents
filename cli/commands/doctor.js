@@ -5,6 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { parseOptions } = require('../lib/options');
+const { probeTimedOut } = require('../lib/probe-result');
 const { inspectMcpConfiguration, loadProjectConfig } = require('./mcp');
 
 function executableOnPath(name, env, fsImpl, hostPlatform = process.platform) {
@@ -28,6 +29,7 @@ function defaultRunner(command, args, env) {
     stdout: result.stdout || '',
     stderr: result.stderr || '',
     error: result.error ? result.error.message : '',
+    timedOut: probeTimedOut(result),
   };
 }
 
@@ -87,13 +89,17 @@ function collectAndroidDoctor(options = {}) {
     });
   } else {
     const version = runner(adb, ['version'], env);
-    checks.push(version.status === 0
+    checks.push(probeTimedOut(version)
+      ? { id: 'adb', status: 'WARN', reason: 'timeout', summary: 'adb version check timed out; availability is unverified.', action: 'Retry the doctor check when the machine is responsive; a timeout does not establish a broken Platform-Tools installation.' }
+      : version.status === 0
       ? { id: 'adb', status: 'PASS', summary: `adb available at ${adb}`, details: version.stdout.split(/\r?\n/)[0] }
       : { id: 'adb', status: 'FAIL', summary: 'adb exists but could not run.', details: version.stderr || version.error, action: 'Repair Platform-Tools or PATH permissions.' });
 
     const devicesResult = runner(adb, ['devices'], env);
     const devices = devicesResult.status === 0 ? parseAdbDevices(devicesResult.stdout) : [];
-    checks.push(devicesResult.status !== 0
+    checks.push(probeTimedOut(devicesResult)
+      ? { id: 'android-devices', status: 'WARN', reason: 'timeout', summary: 'Android device check timed out; device visibility is unverified.', action: 'Retry the doctor check before reconnecting devices; the previous listing did not finish.' }
+      : devicesResult.status !== 0
       ? { id: 'android-devices', status: 'FAIL', summary: 'adb could not list devices.', details: devicesResult.stderr || devicesResult.error, action: 'Restart adb and reconnect or authorize the target device.' }
       : devices.some(device => device.state === 'device')
         ? { id: 'android-devices', status: 'PASS', summary: `${devices.filter(device => device.state === 'device').length} ready Android device(s).`, details: devices }
@@ -112,7 +118,9 @@ function collectAndroidDoctor(options = {}) {
   } else {
     const avdResult = runner(emulator, ['-list-avds'], env);
     const avds = avdResult.status === 0 ? avdResult.stdout.split(/\r?\n/).map(v => v.trim()).filter(Boolean) : [];
-    checks.push(avdResult.status !== 0
+    checks.push(probeTimedOut(avdResult)
+      ? { id: 'android-emulator', status: 'WARN', reason: 'timeout', summary: 'AVD listing timed out; emulator availability is unverified.', action: 'Retry the doctor check before repairing or recreating an emulator; the previous listing did not finish.' }
+      : avdResult.status !== 0
       ? { id: 'android-emulator', status: 'WARN', summary: 'Emulator exists but AVDs could not be listed.', details: avdResult.stderr || avdResult.error, action: 'Open Android Studio Device Manager and repair the emulator installation.' }
       : avds.length
         ? { id: 'android-emulator', status: 'PASS', summary: `${avds.length} Android Virtual Device image(s) available.`, details: avds }

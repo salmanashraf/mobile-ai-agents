@@ -77,6 +77,7 @@ Completed selected-client JSON reports include `version: 1`, `status`, `client`,
 - **Configured, unverified:** an MCP definition exists. It does not prove that the server started or authenticated.
 - **Manual merge / existing entry needs review:** existing configuration was preserved. Ask the agent to use the checklist to complete setup.
 - **PASS/WARN/FAIL prerequisites:** local tool availability and device visibility, not a successful app build.
+- **Timed out / unverified:** a probe did not finish. Retry `npx mobile-ai-agents setup --check` when the machine is responsive before changing sign-in, repairing tools, or replacing devices. This warning does not prove that an installation is broken or a device is absent.
 
 Setup reuses the Android doctor for SDK, adb, emulator, and device visibility checks. It checks relevant Java, Flutter, Node, Xcode, and booted iOS simulator prerequisites for detected targets. It does not execute project build scripts, install dependencies, start a device, or operate an app. Gaming/custom projects receive project-specific next steps rather than a fabricated build pass.
 

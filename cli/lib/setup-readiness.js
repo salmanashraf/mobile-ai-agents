@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { probeTimedOut } = require('./probe-result');
 const { checkBuildReadiness } = require('../commands/build-readiness');
 const { collectAndroidDoctor } = require('../commands/doctor');
 
@@ -37,8 +38,10 @@ function detectClients(options = {}) {
 }
 function authentication(client, cliAvailable, options = {}) {
   const info = CLIENTS[client];
-  if (!cliAvailable || !info.auth) return { status: 'unverified', action: info.guiLogin || info.login };
+  const retry = `Rerun mobile-ai-agents setup --client ${client} --check before changing sign-in settings.`;
+  if (!cliAvailable || !info.auth) return { status: 'unverified', action: options.cliStatus === 'unverified' ? `CLI availability is unverified. ${retry}` : info.guiLogin || info.login };
   const result = probe(info.command, info.auth, options);
+  if (probeTimedOut(result) || result.signal) return { status: 'unverified', reason: probeTimedOut(result) ? 'timeout' : 'interrupted', action: `Sign-in check did not finish. ${retry}` };
   let status = 'unverified';
   if (!result.error && !result.signal) {
     if (client === 'claude') {
@@ -78,7 +81,9 @@ function collectProjectReadiness(platform, options = {}) {
   const checks = [];
   const addProbe = (id, command, args, summary, action) => {
     const result = probe(command, args, options);
-    checks.push({ id, status: available(result) ? 'PASS' : 'WARN', summary: available(result) ? summary : `${summary} was not confirmed.`, action: available(result) ? 'Version/availability only; project compatibility and builds remain unverified.' : action });
+    checks.push(probeTimedOut(result)
+      ? { id, status: 'WARN', reason: 'timeout', summary: `${id} check timed out; availability is unverified.`, action: 'Rerun setup --check when the machine is responsive before changing the tool installation.' }
+      : { id, status: available(result) ? 'PASS' : 'WARN', summary: available(result) ? summary : `${summary} was not confirmed.`, action: available(result) ? 'Version/availability only; project compatibility and builds remain unverified.' : action });
     return result;
   };
   if (['android', 'kmp'].includes(platform)) {
@@ -96,12 +101,12 @@ function collectProjectReadiness(platform, options = {}) {
   if (android) {
     const runner = (command, args) => {
       const r = probe(command, args, options);
-      return { status: r.status, stdout: r.stdout || '', stderr: '', error: r.error ? 'Command unavailable or timed out.' : '' };
+      return { status: r.status, stdout: r.stdout || '', stderr: '', timedOut: probeTimedOut(r), error: r.error ? 'Command unavailable or timed out.' : '' };
     };
     try {
       const doctor = collectAndroidDoctor({ cwd, env, homedir: options.homedir, hostPlatform: host, runner });
       checks.push(...doctor.checks.filter(item => ['android-sdk', 'adb', 'android-devices', 'android-emulator'].includes(item.id))
-        .map(({ id, status, summary, action }) => ({ id, status, summary, ...(action ? { action } : {}) })));
+        .map(({ id, status, summary, action, reason }) => ({ id, status, summary, ...(action ? { action } : {}), ...(reason ? { reason } : {}) })));
     } catch {
       checks.push({ id: 'android', status: 'WARN', summary: 'Android checks could not finish.', action: 'Run mobile-ai-agents doctor --platform android and review the local configuration.' });
     }
@@ -114,7 +119,9 @@ function collectProjectReadiness(platform, options = {}) {
       const devices = probe('xcrun', ['simctl', 'list', 'devices', 'booted', '--json'], options);
       let booted = 0;
       try { const data = JSON.parse(devices.stdout); booted = Object.values(data.devices || {}).flat().filter(d => d.state === 'Booted' && d.isAvailable !== false).length; } catch { /* Not verified. */ }
-      checks.push({ id: 'ios-simulators', status: available(devices) && booted ? 'PASS' : 'WARN', summary: available(devices) && booted ? `${booted} booted iOS simulator(s) reported.` : 'No booted iOS simulator was confirmed.', action: 'Select/start the intended simulator, then verify it with your connected device tools. Physical iPhones are not checked here.' });
+      checks.push(probeTimedOut(devices)
+        ? { id: 'ios-simulators', status: 'WARN', reason: 'timeout', summary: 'iOS simulator check timed out; device visibility is unverified.', action: 'Rerun setup --check before starting or replacing simulators; the previous listing did not finish.' }
+        : { id: 'ios-simulators', status: available(devices) && booted ? 'PASS' : 'WARN', summary: available(devices) && booted ? `${booted} booted iOS simulator(s) reported.` : 'No booted iOS simulator was confirmed.', action: 'Select/start the intended simulator, then verify it with your connected device tools. Physical iPhones are not checked here.' });
     }
   }
   if (['unknown', 'cross', 'gaming'].includes(platform)) checks.push({ id: 'project', status: 'WARN', summary: 'Platform build checks are not available for this project selection.', action: 'Open your app folder or pass --platform android, ios, flutter, rn, or kmp. Follow project-specific build instructions for gaming.' });

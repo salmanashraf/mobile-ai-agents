@@ -107,7 +107,7 @@ async function runSetup(args, dependencies = {}) {
   const report = {
     version: 1, owner: 'mobile-ai-agents-setup', packageVersion: JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8')).version,
     status: opts.check ? 'checked' : 'prepared', client, clients, selectedConnections: selected,
-    authentication: authentication(client, selectedTool.cli === 'available', { ...dependencies, cwd }),
+    authentication: authentication(client, selectedTool.cli === 'available', { ...dependencies, cwd, cliStatus: selectedTool.cli }),
     instructions: { status: 'not-installed', entry: entryPath(client), projectScoped: true },
     project: collectProjectReadiness(platform, { ...dependencies, cwd }),
     verification: 'not-run', note: 'Installation, sign-in status, MCP configuration, local prerequisites, and device visibility are separate checks. No model session, app build, provider authentication, or device interaction was started.',

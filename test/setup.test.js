@@ -241,3 +241,47 @@ test('interactive client selection rejects inherited object names before writing
   await assert.rejects(runSetup([], { ...fx, interactive: true, output: { write() {} }, ask: async () => 'constructor' }), /No coding tool selected/);
   assert.deepEqual(tree(fx.cwd), []);
 });
+
+test('timed-out prerequisite probes remain unverified and avoid install or repair diagnoses', t => {
+  const fx = project(t); const sdk = path.join(fx.root, 'sdk');
+  for (const file of ['platform-tools/adb', 'emulator/emulator']) write(sdk, file, '');
+  const failure = Object.assign(new Error('PRIVATE_SENTINEL'), { code: 'ETIMEDOUT' });
+  const report = collectProjectReadiness('kmp', { ...fx, hostPlatform: 'darwin', env: { PATH: '', ANDROID_HOME: sdk },
+    spawnSync: () => ({ status: null, error: failure, signal: 'SIGTERM', stdout: 'PRIVATE_SENTINEL', stderr: 'PRIVATE_SENTINEL' }),
+  });
+  for (const id of ['java', 'adb', 'android-devices', 'android-emulator', 'xcode', 'ios-simulators']) {
+    const item = report.checks.find(check => check.id === id);
+    assert.equal(item.status, 'WARN', id); assert.equal(item.reason, 'timeout', id);
+    assert.match(item.action, /[Rr]e(?:run|try)/);
+  }
+  assert.equal(report.build, 'not-run'); assert.equal(report.mobileMcpAccess, 'unverified');
+  assert.ok(!JSON.stringify(report).includes('PRIVATE_SENTINEL')); assert.deepEqual(tree(fx.cwd), []);
+});
+
+test('an interrupted sign-in probe suggests rechecking without claiming sign-out or exposing output', async t => {
+  const fx = project(t);
+  for (const result of [
+    { status: null, signal: 'SIGTERM', error: Object.assign(new Error('PRIVATE_SENTINEL'), { code: 'ETIMEDOUT' }) },
+    { status: null, signal: 'SIGTERM' },
+  ]) {
+    const report = await runSetup(['--client', 'claude', '--platform', 'cross', '--connect', 'none', '--check'], {
+      ...fx, spawnSync: (command, args) => command === 'claude'
+        ? args[0] === '--version' ? { status: 0, stdout: 'Claude' } : { ...result, stdout: 'PRIVATE_SENTINEL', stderr: 'PRIVATE_SENTINEL' }
+        : { status: 1 },
+    });
+    assert.equal(report.authentication.status, 'unverified');
+    assert.match(report.authentication.action, /Rerun.*--check/);
+    assert.ok(!report.nextActions.some(action => action === 'claude auth login'));
+    assert.ok(!JSON.stringify(report).includes('PRIVATE_SENTINEL')); assert.deepEqual(tree(fx.cwd), []);
+  }
+});
+
+test('a client found on PATH whose version check fails does not imply sign-out', async t => {
+  const fx = project(t); const bin = path.join(fx.root, 'bin'); write(bin, 'claude', '');
+  const report = await runSetup(['--client', 'claude', '--platform', 'cross', '--connect', 'none', '--check'], {
+    ...fx, env: { PATH: bin }, spawnSync: () => ({ status: null, error: Object.assign(new Error('timeout'), { code: 'ETIMEDOUT' }) }),
+  });
+  assert.equal(report.clients.find(item => item.id === 'claude').cli, 'unverified');
+  assert.equal(report.authentication.status, 'unverified'); assert.match(report.authentication.action, /Rerun/);
+  assert.ok(!report.nextActions.some(action => action === 'claude auth login')); assert.deepEqual(tree(fx.cwd), []);
+});

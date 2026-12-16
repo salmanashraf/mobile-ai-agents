@@ -74,3 +74,23 @@ test('doctor identifies invalid project configuration', () => {
   assert.equal(project.status, 'FAIL');
   assert.match(project.details.join(' '), /platform/);
 });
+
+test('doctor distinguishes timeouts from broken tools and ignores partial device output', t => {
+  const root = tempDir(); t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const sdk = path.join(root, 'sdk');
+  for (const file of ['platform-tools/adb', 'emulator/emulator']) {
+    const full = path.join(sdk, file); fs.mkdirSync(path.dirname(full), { recursive: true }); fs.writeFileSync(full, '');
+  }
+  const report = collectAndroidDoctor({ cwd: root, homedir: root, env: { PATH: '', ANDROID_HOME: sdk },
+    runner: () => ({ status: null, timedOut: true, stdout: 'List of devices attached\nemulator-5554\tdevice\n', error: 'timeout' }),
+  });
+  for (const id of ['adb', 'android-devices', 'android-emulator']) {
+    const check = report.checks.find(item => item.id === id);
+    assert.equal(check.status, 'WARN'); assert.equal(check.reason, 'timeout');
+    assert.match(check.summary, /timed out/); assert.match(check.action, /Retry/);
+  }
+  const failed = collectAndroidDoctor({ cwd: root, homedir: root, env: { PATH: '', ANDROID_HOME: sdk },
+    runner: () => ({ status: 1, stdout: '', stderr: 'permission denied' }),
+  });
+  assert.equal(failed.checks.find(item => item.id === 'adb').status, 'FAIL');
+});

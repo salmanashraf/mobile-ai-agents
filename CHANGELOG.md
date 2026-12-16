@@ -19,6 +19,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 - Prerelease package versions now publish to the npm `prerelease` dist-tag instead of `latest`.
 
+## [1.0.66] — 2026-12-16
+
+### Fixed
+
+- Setup and Android doctor keep timed-out checks unverified and suggest retrying instead of diagnosing broken tools, missing devices, or sign-out. Interrupted sign-in checks retain unknown account status and never print raw provider output.
+
 ## [1.0.65] — 2026-12-14
 
 ### Added
