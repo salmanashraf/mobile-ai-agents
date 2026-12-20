@@ -2,7 +2,9 @@
 
 This walkthrough resumes an existing Kotlin Multiplatform app and checks its History filters and result counts against a real local Firebase backend. It is a verification example, separate from the README's feature-building demonstration.
 
-[Watch the 37-second Android recording](https://github.com/salmanashraf/mobile-ai-agents/releases/download/v1.0.66/alive-android-verification.mp4) · [Download captions](https://github.com/salmanashraf/mobile-ai-agents/releases/download/v1.0.66/alive-verification.srt)
+https://github.com/user-attachments/assets/6e114c9c-1762-4225-aba7-e84d4d565c58
+
+[Captions (SRT)](https://github.com/salmanashraf/mobile-ai-agents/releases/download/v1.0.66/alive-verification.srt)
 
 The footage shows the running app. Captions are supplied as a separate SRT file. Idle periods are cut; no phone UI, CLI transcript, or test result is generated. Firebase Emulator Suite, synthetic accounts and stubbed messaging are used. This does not establish production cloud, real notification delivery or iOS correctness.
 
