@@ -1,0 +1,17 @@
+{
+  "result": "PASS",
+  "scope": [
+    "HTTP503 check-in does not write",
+    "HTTP200 retry persists one check-in",
+    "History filters preserve total",
+    "No extra filter API calls",
+    "History503 hides counts; retry restores",
+    "Fresh process restart retains check-in"
+  ],
+  "device": "Pixel9Pro hardware profile API36",
+  "app": "com.sa.alive.onboarding",
+  "mobileFocusedTests": 22,
+  "backendUnitTests": 94,
+  "productionVerified": false,
+  "iosVerified": false
+}

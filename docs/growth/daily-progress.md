@@ -16,6 +16,17 @@ Use this as the durable operating log for the [90-day growth plan](90-day-growth
 
 ---
 
+## 2026-12-20
+
+**Outcome:** Reverified the existing Alive History feature on Android and published a short device recording with reproducible QA instructions.
+
+- Changed: Added a guide with `setup`, `mobile-test`, the skill request, observed results and explicit limits. The main feature-building README demo is preserved.
+- Evidence: Issue #134; the v1.0.66 release's `alive-android-verification.mp4` and caption asset; `docs/demos/alive-verification-results.json`.
+- Validation: 22 focused mobile host tests and 94 backend unit tests passed; backend build passed. Separate API36 Pixel9Pro checks verified check-in failure/no write, retry/one write, History counts/filter request count, History error/retry and fresh-process persistence.
+- Metric affected: First-result proof and reproducibility; no traffic or star-growth claim.
+- Learning/blocker: Native Terminal video capture was unavailable; the real `mobile-test` execution is preserved as a transcript. Antigravity authentication, five human trials and broader device/theme/accessibility coverage remain unverified.
+- Next action: Complete an authenticated Antigravity project run, then collect independent human onboarding feedback.
+
 ## 2026-11-23
 
 **Outcome:** Established the mobile QA positioning and started the first real-app evidence loop.
