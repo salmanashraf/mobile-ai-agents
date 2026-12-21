@@ -19,6 +19,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 - Prerelease package versions now publish to the npm `prerelease` dist-tag instead of `latest`.
 
+## [1.0.67] — 2026-12-21
+
+### Added
+
+- Alive Android verification guide with simple setup and testing commands, an inline GitHub video, sanitized results, and explicit test coverage limits.
+
 ## [1.0.66] — 2026-12-16
 
 ### Fixed
