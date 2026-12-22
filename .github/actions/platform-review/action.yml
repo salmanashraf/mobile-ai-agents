@@ -1,0 +1,35 @@
+name: Mobile platform PR review
+description: Review Android Kotlin patches and maintain one evidence-linked PR report.
+inputs:
+  github-token:
+    description: GitHub token with contents read and pull-requests write
+    required: true
+  model-api-key:
+    description: OpenAI API key; never sent to GitHub or exposed in the report
+    required: true
+  model:
+    description: OpenAI model supporting Chat Completions strict JSON schema
+    required: true
+  timeout-seconds:
+    description: Model request timeout (10 to 120 seconds)
+    default: '60'
+  max-diff-chars:
+    description: Maximum Kotlin patch characters (1000 to 60000)
+    default: '30000'
+  max-output-tokens:
+    description: Completion token budget (256 to 4000)
+    default: '2000'
+runs:
+  using: composite
+  steps:
+    - name: Review changed Kotlin patches
+      shell: bash
+      env:
+        REVIEW_GITHUB_TOKEN: ${{ inputs.github-token }}
+        REVIEW_MODEL_API_KEY: ${{ inputs.model-api-key }}
+        REVIEW_MODEL: ${{ inputs.model }}
+        REVIEW_TIMEOUT: ${{ inputs.timeout-seconds }}
+        REVIEW_MAX_DIFF: ${{ inputs.max-diff-chars }}
+        REVIEW_MAX_OUTPUT: ${{ inputs.max-output-tokens }}
+        REVIEW_ACTION_PATH: ${{ github.action_path }}
+      run: node "$REVIEW_ACTION_PATH/../../../tools/pr-review/run.cjs"
