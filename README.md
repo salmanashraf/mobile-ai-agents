@@ -128,6 +128,8 @@ For a server-backed feature, that means checking the app, its requests, and the 
 
 Explore individual [agents](agents/), [skills](skills/), and [workflows](workflows/) when you need a focused task.
 
+[Android PR review in GitHub Actions](docs/platform-pr-review.md) — review Kotlin patches and keep one evidence-linked report updated.
+
 ## Help improve mobile engineering
 
 Share a reproducible problem, improve a workflow, or contribute a tested example. [Contributing guide](CONTRIBUTING.md).

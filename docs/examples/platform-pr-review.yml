@@ -1,0 +1,26 @@
+name: Android AI review
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions: {}
+concurrency:
+  group: mobile-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  review:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # Pinned implementation revision; review before adopting.
+      # No checkout, install, build, or execution of PR-controlled files.
+      - uses: salmanashraf/mobile-ai-agents/.github/actions/platform-review@0bd768e5c01bca6cfc0008aef4c03e709466087a
+        with:
+          github-token: ${{ github.token }}
+          model-api-key: ${{ secrets.OPENAI_API_KEY }}
+          model: ${{ vars.MOBILE_REVIEW_MODEL }}
