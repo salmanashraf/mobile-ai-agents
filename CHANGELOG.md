@@ -19,6 +19,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 - Prerelease package versions now publish to the npm `prerelease` dist-tag instead of `latest`.
 
+## [1.0.68] — 2026-12-22
+
+### Added
+
+- Reusable Android PR review GitHub Action with bounded model requests, validated added-line evidence, an updatable PR report, fork handling, and a pinned consumer workflow.
+
 ## [1.0.67] — 2026-12-21
 
 ### Added
