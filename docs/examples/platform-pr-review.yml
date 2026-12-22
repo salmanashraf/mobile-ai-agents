@@ -17,9 +17,9 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      # Development reference: pin a reviewed full commit SHA before production.
+      # Pinned implementation revision; review before adopting.
       # No checkout, install, build, or execution of PR-controlled files.
-      - uses: salmanashraf/mobile-ai-agents/.github/actions/platform-review@codex/platform-pr-review
+      - uses: salmanashraf/mobile-ai-agents/.github/actions/platform-review@0bd768e5c01bca6cfc0008aef4c03e709466087a
         with:
           github-token: ${{ github.token }}
           model-api-key: ${{ secrets.OPENAI_API_KEY }}

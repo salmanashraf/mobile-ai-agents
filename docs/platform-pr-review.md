@@ -4,7 +4,7 @@ Use the reusable action to review changed Kotlin patches and maintain one PR rep
 
 ## Set up
 
-Copy [the consumer workflow](examples/platform-pr-review.yml) into your app repository's `.github/workflows/mobile-review.yml`. Before production use, replace its development branch reference with a reviewed full commit SHA from this repository containing the action. Do not point it at the PR head or a contributor's fork.
+Copy [the consumer workflow](examples/platform-pr-review.yml) into your app repository's `.github/workflows/mobile-review.yml`. The example pins a full implementation commit SHA. Review that revision before adoption; update the pin deliberately when upgrading. Do not point it at the PR head or a contributor's fork.
 
 In your repository's Actions secrets, add `OPENAI_API_KEY`. In Actions variables, set `MOBILE_REVIEW_MODEL` to a model you have access to that supports OpenAI Chat Completions with strict JSON-schema output. There is no default model or bundled inference service. API usage can incur provider charges; request and output limits bound each run, not your account's aggregate spend. Set provider-side spending controls separately.
 
