@@ -37,6 +37,7 @@ function collectPatches(cwd, base) {
     return r.stdout;
   };
   const root = git(['rev-parse', '--show-toplevel']).trim();
+  cwd = root;
   const head = git(['rev-parse', '--verify', '--end-of-options', 'HEAD^{commit}']).trim();
   const baseSha = git(['rev-parse', '--verify', '--end-of-options', base + '^{commit}']).trim();
   const mergeBase = git(['merge-base', baseSha, head]).trim();
