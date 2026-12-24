@@ -2,6 +2,8 @@
 
 Use the reusable action to review changed Kotlin patches and maintain one PR report with CRITICAL, WARNING, and INFO findings linked to source lines. It starts with the existing Android Code Reviewer; other platform adapters are not implemented.
 
+**Using Codex sign-in without an API key?** Run the [local Codex review command](codex-review.md). It produces a local report using your saved sign-in; it does not authenticate the hosted Action.
+
 ## Set up
 
 Copy [the consumer workflow](examples/platform-pr-review.yml) into your app repository's `.github/workflows/mobile-review.yml`. The example pins a full implementation commit SHA. Review that revision before adoption; update the pin deliberately when upgrading. Do not point it at the PR head or a contributor's fork.

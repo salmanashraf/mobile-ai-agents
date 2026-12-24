@@ -19,6 +19,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 - Prerelease package versions now publish to the npm `prerelease` dist-tag instead of `latest`.
 
+## [1.0.69] — 2026-12-24
+
+### Added
+
+- Local `review --client codex --base REF` command using saved Codex sign-in, bounded Kotlin patches, structured findings and source-line validation without a separate API key.
+
 ## [1.0.68] — 2026-12-22
 
 ### Added
