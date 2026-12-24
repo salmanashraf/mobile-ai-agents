@@ -130,6 +130,8 @@ Explore individual [agents](agents/), [skills](skills/), and [workflows](workflo
 
 [Android PR review in GitHub Actions](docs/platform-pr-review.md) — review Kotlin patches and keep one evidence-linked report updated.
 
+[Review locally with Codex sign-in](docs/codex-review.md): `npx mobile-ai-agents review --client codex --base origin/main`. No separate API key required.
+
 ## Help improve mobile engineering
 
 Share a reproducible problem, improve a workflow, or contribute a tested example. [Contributing guide](CONTRIBUTING.md).

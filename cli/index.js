@@ -1485,6 +1485,7 @@ function cmdHelp() {
   console.log(`    ${bold('doctor')} --platform android          Check SDK, adb, emulator, MCP, and project config`);
   console.log(`    ${bold('demo')} android [--output DIR]           Copy the reproducible Android bug-fix exercise`);
   console.log(`    ${bold('pr-check')} --base REF --scope PATH      Check full PR and local file scope before merging`);
+  console.log(`    ${bold('review')} --client codex --base REF   Review committed Kotlin patches with Codex sign-in`);
   console.log(`    ${bold('harness')} policy init|validate       Configure governed Mobile Harness runs`);
   console.log(`    ${bold('mcp')} setup|config                  Configure Mobile MCP and Android device QA`);
   console.log(`    ${bold('list')}                            List all available agents, skills, and workflows`);
