@@ -19,6 +19,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 - Prerelease package versions now publish to the npm `prerelease` dist-tag instead of `latest`.
 
+## [1.0.70] — 2026-12-28
+
+### Added
+
+- Local `verify --client codex` runner with test/build discovery, execution evidence, per-run reports, optional device QA handoff and saved-sign-in Codex guidance.
+
 ## [1.0.69] — 2026-12-24
 
 ### Added

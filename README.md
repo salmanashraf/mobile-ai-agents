@@ -132,6 +132,8 @@ Explore individual [agents](agents/), [skills](skills/), and [workflows](workflo
 
 [Review locally with Codex sign-in](docs/codex-review.md): `npx mobile-ai-agents review --client codex --base origin/main`. No separate API key required.
 
+[Verify tests and builds](docs/verify.md): `npx mobile-ai-agents verify --client codex`. Save actual check results, logs, next actions, and a device QA follow-up in one run.
+
 ## Help improve mobile engineering
 
 Share a reproducible problem, improve a workflow, or contribute a tested example. [Contributing guide](CONTRIBUTING.md).
