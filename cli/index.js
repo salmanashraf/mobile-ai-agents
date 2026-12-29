@@ -151,6 +151,7 @@ const WORKFLOWS = {
   'mobile-memory-workflow':  { file: 'workflows/mobile-memory-workflow.md'  },
   'issue-to-agent':    { file: 'workflows/issue-to-agent.md'    },
   'device-proof-report': { file: 'workflows/device-proof-report.md' },
+  'security-audit-loop': { file: 'workflows/security-audit-loop.md' },
   'appforge-workflow': { file: 'workflows/appforge-workflow.md' },
   'mobile-mcp-qa':     { file: 'workflows/mobile-mcp-qa.md'     },
   'mobile-harness':    { file: 'workflows/mobile-harness.md'    },
@@ -194,7 +195,7 @@ const PLATFORM_AGENTS = {
   gaming: [
     'forge', 'unreal', 'shader-generator', 'blueprint-advisor',
     // cross-platform bundled for gaming
-    'appforge', 'mobile-harness', 'mobile-memory', 'perf',
+    'appforge', 'mobile-harness', 'mobile-memory', 'perf', 'security-scanner',
   ],
   cross: [
     'accessibility-auditor', 'appforge', 'ci-cd-generator', 'crasher', 'figma',

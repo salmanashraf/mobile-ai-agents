@@ -1,5 +1,7 @@
 # Workflow — Mobile Harness
 
+For security-sensitive changes and release gating, use [Security Audit Loop](security-audit-loop.md) with the existing security skills. Save `SECURITY_AUDIT_REPORT.md`; successful local test/build checks do not establish security, backend, artifact or device coverage.
+
 **Type:** Top-level mobile delivery orchestration  
 **Agents Used:** MOBILE-HARNESS, APPFORGE, Mobile Memory, AXIOM / SWIFT / DART / BRIDGE, CRASHER, PERF, LAUNCHPAD, SCRIBE, PIPELINE
 **Skills Used:** /mobile-app-design, /prd-verification, /mobile-mcp-qa, /accessibility-audit, /perf-audit, /mobile-memory-save, /release-prep, /store-listing

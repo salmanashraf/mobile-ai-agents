@@ -184,7 +184,7 @@ _skill_lines() {
 _workflow_lines() {
     for wf in feature-ship release-cycle game-level crash-to-fix ci-setup \
                new-screen new-project-setup app-launch perf-sprint mobile-memory-workflow \
-               appforge-workflow mobile-mcp-qa mobile-harness; do
+               appforge-workflow mobile-mcp-qa mobile-harness security-audit-loop; do
         echo "$wf workflows/$wf.md"
     done
 }
@@ -245,6 +245,7 @@ install_claude() {
     echo "   /feature-ship  /release-cycle  /crash-to-fix  /ci-setup  /new-screen"
     echo "   /new-project-setup  /app-launch  /perf-sprint  /game-level"
     echo "   /mobile-memory-workflow  /appforge-workflow  /mobile-mcp-qa  /mobile-harness"
+    echo "   /security-audit-loop"
     if [[ "$PLATFORM" == "android" || "$PLATFORM" == "all" ]]; then
     echo ""
     echo "   Android agents:"

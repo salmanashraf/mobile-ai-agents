@@ -25,9 +25,11 @@ Every release, from feature freeze to store submission.
    ↓ Document crash-free rate baseline for comparison post-launch.
 
 3. SECURITY PASS — SENTINEL
-   ↓ Scan release branch for any new CRITICAL or HIGH vulnerabilities.
-   ↓ Focus on any new third-party dependencies added in this cycle.
-   ↓ Block release on any new CRITICAL finding.
+   ↓ Run /security-audit-loop using the intended release commit and artifact.
+   ↓ Save SECURITY_AUDIT_REPORT.md with CRITICAL / WARNING / INFO findings.
+   ↓ Record dependencies, auth, storage, privacy and platform hardening evidence.
+   ↓ Unresolved release blockers mean FAIL; required missing evidence means BLOCKED.
+   ↓ A scoped PASS still requires the release owner's separate publishing authorization.
 
 4. RELEASE NOTES — SCRIBE
    ↓ git log <last-tag>..HEAD --oneline → paste into SCRIBE.

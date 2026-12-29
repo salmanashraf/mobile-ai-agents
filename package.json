@@ -17,6 +17,7 @@
     "agents/",
     "cli/",
     "docs/",
+    "examples/security-audit/",
     "install.sh",
     "mobile-karpathy.md",
     "skills/",
