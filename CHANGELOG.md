@@ -19,6 +19,12 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 - Prerelease package versions now publish to the npm `prerelease` dist-tag instead of `latest`.
 
+## [1.0.71] — 2026-12-29
+
+### Added
+
+- Security Audit Loop workflow and report template, with OWASP 2024 mappings, scoped evidence gates and release-hardening guidance; corrected blanket pinning and quick-scan recommendations.
+
 ## [1.0.70] — 2026-12-28
 
 ### Added

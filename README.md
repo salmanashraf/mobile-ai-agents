@@ -134,6 +134,8 @@ Explore individual [agents](agents/), [skills](skills/), and [workflows](workflo
 
 [Verify tests and builds](docs/verify.md): `npx mobile-ai-agents verify --client codex`. Save actual check results, logs, next actions, and a device QA follow-up in one run.
 
+[Security Audit Loop](docs/security-audit-loop.md) — review release risks, verify fixes, and retain a scoped security report before publishing.
+
 ## Help improve mobile engineering
 
 Share a reproducible problem, improve a workflow, or contribute a tested example. [Contributing guide](CONTRIBUTING.md).
